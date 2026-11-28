@@ -192,6 +192,7 @@
       margin: .8rem 0 1.1rem;
       line-height: 1.55;
     }
+    pre code { background: transparent; border: 0; padding: 0; } 	
     .note {
       background: var(--note-bg);
       border: 1px solid var(--border);
@@ -358,6 +359,20 @@
 
 /* Keep the version and build line visually separate from boxed callouts. */
 main #version_build { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; font-family: inherit; line-height: inherit; }
+main { min-width: 0; }
+    @media (max-width: 740px) {
+      .param-table { display: block; max-width: 100%; overflow-x: auto; }
+      code { overflow-wrap: anywhere; }
+    }
+	
+.narrow-break { display: block; margin-bottom: 0px; }
+.no-margin-bottom{ margin-bottom: 0px; }
+.small-text {
+    font-size: 11px;        /* Small font size */
+    line-height: 1.1;       /* Narrow line spacing (relative to font size) */
+    font-family: Arial, sans-serif; /* Choose a clean font */ 
+}
+	
 </style>
 </head>
 <body>
@@ -386,7 +401,7 @@ main #version_build { background: transparent; border: 0; border-radius: 0; box-
     <a href="#photon-sphere">&nbsp;&nbsp;&bull;&nbsp;Photon Sphere</a>	
     <a href="#critical-impact-parameter">&nbsp;&nbsp;&bull;&nbsp;Critical Impact Parameter</a>	
     <a href="#program-output">&nbsp;&nbsp;&bull;&nbsp;Program Output Units</a>	
-    <a href="#example-application">&nbsp;&nbsp;&bull;&nbsp;Example Run</a>	
+
 		
 	
     <a href="#beat1">1 · Capture</a>	
@@ -394,10 +409,9 @@ main #version_build { background: transparent; border: 0; border-radius: 0; box-
     <a href="#first-integral">&nbsp;&nbsp;&bull;&nbsp;1st Integral Radial Motion</a>	
     <a href="#second-order">&nbsp;&nbsp;&bull;&nbsp;2nd Order Radial Equation</a>	
     <a href="#azimuthal-equation">&nbsp;&nbsp;&bull;&nbsp;Azimuthal Equation</a>	
-    <a href="#example-run">&nbsp;&nbsp;&bull;&nbsp;Example Run</a>	
-	
+
 	<a href="#beat2">2 · Whirling</a>
-	<a href="#beat3">3 · Unstable Circular Separatrix</a>
+	<a href="#beat3">3 · Unstable Circular Orbit</a>
 	
 	<a href="#beat4">4 · Within the Photon Sphere</a>
 	
@@ -420,7 +434,7 @@ main #version_build { background: transparent; border: 0; border-radius: 0; box-
 <section id="tutorial-description" style="max-width: 800px; margin: 0 auto; font-family: sans-serif; line-height: 1.6; padding: 0px;">
     <h2>Tutorial Aims: Exploring Photon Orbits in Curved Spacetime</h2>
     <p>
-        In this tutorial, you will investigate how light (photons) travels through the extreme gravitational field of a Schwarzschild black hole. While Newtonian physics predicts that gravity affects mass, general relativity reveals that spacetime curvature bends the path of massless light rays just as dramatically.
+General relativity describes light as following null geodesics. This tutorial explores how those paths bend near a nonrotating black hole.
     </p>
 
     <h3>Core Concepts</h3>
@@ -432,11 +446,13 @@ main #version_build { background: transparent; border: 0; border-radius: 0; box-
 		For a non-rotating black hole, this would be at 1.5 times the event horizon radius.</li>
 		
 		
-        <li><strong>Photon Sphere:</strong> A critical boundary where gravity is strong enough that light can be forced into unstable circular orbits.</li>
-        <li><strong>Impact Parameter:</strong> This is a measure of the sideways offset of a light ray relative to a black hole, 
-		defined with respect to the trajectory at infinity rather than the closest approach. 
-		The value determines whether a photon escapes to infinity, orbits, or plunges across the event horizon.
+        <li><strong>Photon Sphere:</strong>The spherical surface at \(r = 3GM/c^2 \) containing unstable circular light paths.</li>
 
+
+        <li><strong>Impact Parameter:</strong> A conserved measure of the ray’s angular momentum 
+		relative to its energy. For a ray reaching large distances, its magnitude is the perpendicular 
+		offset of the straight-line asymptote from the black hole’s center. 
+		The impact parameter, starting radius and initial radial direction together determine the ray’s fate.
 		</li>
     </ul>
 
@@ -447,8 +463,9 @@ main #version_build { background: transparent; border: 0; border-radius: 0; box-
 </section>
 
 <section id="setup"><h2>Setup</h2><p>Use Python 3.10+ and Matplotlib. Run from the folder with <code>main.py</code>. 
-Try <code>python main.py --help</code> if a flag is unfamiliar. Each command below opens a plot and saves a PNG and provenance sidecar under <code>./figures</code>. 
-The <a href="SampleOutputs/PhotonOrbit-SampleOutputs_Guide.html">SampleOutputs Guide</a> shows the four current-build figures.</p>
+Try <code>python main.py --help</code> if a flag is unfamiliar. 
+Each command opens a plot. Add <code>--outdir ./figures</code> to save a PNG and matching provenance sidecar. 
+The <a href="SampleOutputs/PhotonOrbit-SampleOutputs_Guide.html">SampleOutputs Guide</a> presents worked example plots.</p>
 </section>
 
 <section id="algorithm"><h2>Algorithm and flags</h2><p>A fourth-order Runge–Kutta step advances radial position, radial velocity and azimuth. 
@@ -474,101 +491,25 @@ A photon traveling along a <b><i>null geodesic</i></b> and passing by a black ho
 bending through many radians before finally escaping or falling in.</li>
 </ul>
 
-<h3 id="schwarzschild">Schwarzschild Geometry and Null Geodesics:</h3>
-<p>The Schwarzschild equation describes the spacetime geometry around 
-      a non-rotating black hole of mass \(M\):
-       \[
-          ds^2 = -\left(1-\frac{2GM}{c^2 r}\right)c^2 dt^2
-                 + \left(1-\frac{2GM}{c^2 r}\right)^{-1} dr^2
-                 + r^2 d\theta^2
-                 + r^2 \sin^2\theta\, d\phi^2.
-      \]
-        PhotonOrbit restricts motion to the equatorial plane \(\theta=\pi/2\), so
-        \(d\theta=0\) and the angular part reduces to \(r^2 d\phi^2\). In empty space, photons follow null geodesics, meaning that \(ds^2 = 0.\) 
-		This program plots proton trajectories by integrating the general-relativistic equations of motion around the
-		non-rotating black hole described by the Schwarzschild equation using a fourth-order Runge–Kutta (RK4) scheme.
-		
-		
-</p>
-
-<h3 id="conserved-quantities">Conserved Quantities and Impact Parameter:</h3>
-<p>Stationarity and spherical symmetry imply conserved energy \(E\)
-and angular \(L\) momentum along the geodesic. It is convenient to work with the impact parameter
-     \[
-          b = \frac{L}{E},
-     \]
-which characterizes how “grazing” the trajectory is. Because both \(E\) and \(L\) 
- are conserved, \(b\) is conserved along the entire geodesic. Large \(b\) 
- corresponds to more strongly grazing motion, while sufficiently small \(b\) 
- can lead to capture. The sign of \(L\) would only reverse the sense of azimuthal motion, so PhotonOrbit uses the nonnegative magnitude \(b.\) 
- The impact parameter has units of length.  It is the distance of closest approach the photon would have had if spacetime were flat.
-</p>
-
-<h3 id="photon-sphere">Photon Sphere and Event Horizon:</h3>
-<p>
-  <p>
-    The Schwarzschild radius (event horizon radius) is
-  </p>
-    \[
-      r_s = \frac{2GM}{c^2},
-    \]
-  <p>
-    and the unstable circular photon orbit—the photon sphere—occurs at
-  </p>
-    \[
-      r_\text{photon} = \frac{3GM}{c^2}.
-    \]
-  <p>
-    PhotonOrbit marks both \(r_s\) and \(r_\text{photon}\) on the plot. Trajectories
-    with impact parameters near the critical value can loop around the black hole
-    many times, skimming the photon sphere before eventually escaping or falling in.
-    An initially ingoing photon started between the event horizon and the photon
-    sphere, \(r_s&lt;r_0&lt;r_\text{photon}\), cannot turn around: every allowed value of
-    \(b\)leads to capture.
-  </p>
-</p>
-
-<h3 id="critical-impact-parameter">Critical Impact Parameter:</h3>
-<p>
-	<p>Since the unstable circular null orbit is at \(r=3GM/c^2\), then, for a photon arriving from infinity, 
-	the capture threshold (critical impact parameter) is</p>
-	\[b_{\rm crit}=3\sqrt{3}\,\frac{GM}{c^2}.\]
-	<p>Because the program begins at a finite radius \(r_0\), it uses an extrapolated value for the 
-	initial radial velocity 
-	rather than assuming the photon literally starts at infinity. 
-	Values of \(b\) for which that initial radial velocity would be imaginary are rejected. 
-	For allowed starts outside the photon sphere, \(b_{\rm crit}\) is the boundary between capture and scattering. 
-	For allowed starts inside the photon sphere, however, the photon is already in the inner radial region and is captured even when \(b&gt;b_{\rm crit}\). 
-	On the output diagnostics, this value is listed as <code>Critical b (b_crit)</code>.</p>
-</p>
-
-<h3 id="program-output">Program Output Units and Scaling</h3>
-<p>All lengths must use the same unit. 
-With <code>GM_over_c2 = 1.0</code>, the event horizon is at \(r=2\), the photon sphere at \(r=3\), and \(b_{\rm crit}=3\sqrt{3} \approx 5.1961524 \ldots \) 
-With the chosen \(E=1\) normalization, \(r\) and the "affine parameter" \(\lambda\) use the same length scale. 
-For the purposes of this module, it is sufficient to understand that in general relativity, 
-an affine parameter provides a consistent "ruler" that allows one to measure progress along curves in curved spacetime,
-and <code>d_lambda</code> is the step size used by the RK4 integrator. 
-</p>
-
-<h3 id="example-application">Example run</h3>
-<p>Execute the following:</p>
+<b>Before the run: </b>Does the ray cross the dashed photon-sphere circle before turning?
 <pre><code>python main.py --GM_over_c2 1.0 --r0 20.0 --b 6.0 --lambda_max 200.0 --d_lambda 0.01 --lw 1.5 --dpi 150</code></pre>
 
 
+
+
+<b>We observe the following:</b>
 <p>When an ingoing photon is launched outside the photon sphere ($r_0 > 3GM/c^2$) with an impact parameter exceeding the critical 
 threshold ($b > 3\sqrt{3}\,GM/c^2 \approx 5.19615$), it cannot fall into the event horizon. 
 Instead, it reaches a periastron turning point where $dr/d\lambda = 0$ and escapes back to infinity.</p>
 
-<p>In this example run, the ray starts inward, turns outside the photon sphere and escapes.<br>
-<b>We observe the following:</b>
+<p>In this example run, the ray starts inward, turns outside the photon sphere and escapes.
 <ul>
 <li>Initial inward direction does not prevent a later outward leg.</li>
 <li>The closest radius is outside r=3.</li>
 <li>"Escaped" means reaching the finite stopping radius 2r0=40.</li>
 </ul>
-</p>
-<p>From the console output, we read the following:<br>
+
+From the console output, we read the following:
 <pre><code>GM_over_c2 (M)       : 1  
 Starting radius r0   : 20
 Impact parameter b   : 6
@@ -582,25 +523,142 @@ Delta phi            : 4.40611 rad
 Affine parameter     : 63.0332  (of 200 requested)
 RK4 step size d_lambda: 0.01
 RK4 steps taken      : 6,304</code></pre>
-</p>
-<p>The closest approach, obtained by sampling of the computed radii, is (to the provided precision) equal to result that 
-may be obtained by setting the Radial first integral (presentented in Beat 1) to zero.
 
- <p><em>Experiments that go with this beat:</em> <a href="#exp1">EXP-1</a>, <a href="#exp2">EXP-2</a>
+The closest approach, obtained by sampling of the computed radii, is consistent, to the displayed precision, with the turning-point radius.</p>
+
+
+
+
+
+<h3 id="schwarzschild">Schwarzschild Geometry and Null Geodesics:</h3>
+<p>The Schwarzschild equation describes the spacetime geometry around 
+      a non-rotating black hole of mass \(M\):
+       \[
+          ds^2 = -\left(1-\frac{2GM}{c^2 r}\right)c^2 dt^2
+                 + \left(1-\frac{2GM}{c^2 r}\right)^{-1} dr^2
+                 + r^2 d\theta^2
+                 + r^2 \sin^2\theta\, d\phi^2.
+      \]
+        PhotonOrbit restricts motion to the equatorial plane \(\theta=\pi/2\), so
+        \(d\theta=0\) and the angular part reduces to \(r^2 d\phi^2\). In empty space, photons follow null geodesics, meaning that \(ds^2 = 0.\) 
+		This program plots photon trajectories by integrating the general-relativistic equations of motion around the
+		non-rotating black hole described by the Schwarzschild equation using a fourth-order Runge–Kutta (RK4) scheme.
+		
+		
+</p>
+
+<h3 id="conserved-quantities">Conserved Quantities and Impact Parameter:</h3>
+<p>Stationarity and spherical symmetry imply conserved energy \(E\)
+and angular momentum \(L\) along the geodesic. It is convenient to work with the impact parameter
+     \[
+          b = \frac{L}{E},
+     \]
+which characterizes how “grazing” the trajectory is. Because both \(E\) and \(L\) 
+ are conserved, \(b\) is conserved along the entire geodesic. Large \(b\) 
+ corresponds to more strongly grazing motion, while sufficiently small \(b\) 
+ can lead to capture.</p> 
+ 
+ <p>PhotonOrbit uses the signed impact parameter \(b = L/E \). 
+ Positive and negative values produce opposite senses of azimuthal motion; trajectories with the same \(|b|\) and 
+ initial radial direction are mirror images.
+ Compare \(|b|\)  with the critical impact parameter when predicting capture or escape.</p>
+
+<details>
+<summary style="color:blue">Toggle note</summary>
+\(E\) and \(L\) in these formulas are affine-normalized geodesic constants. With the definitions given, 
+they are dimensionless and a length, respectively; they are not literal joules and SI angular momentum. 
+In physical units the impact-parameter magnitude is \( b = c|J|\mathcal{E}_\infty\), where \(J\) is the photon’s conserved 
+angular momentum and \(\mathcal{E}_\infty\) its conserved energy at infinity.
+</details>
+
+
+
+<h3 id="photon-sphere">Photon Sphere and Event Horizon:</h3>
+<p>
+  <p>
+    The Schwarzschild radius (event horizon radius) is
+
+    \[
+      r_s = \frac{2GM}{c^2},
+    \]
+    and the unstable circular photon orbit—the photon sphere—occurs at
+    \[
+      r_\text{photon} = \frac{3GM}{c^2}.
+    \]
+
+    PhotonOrbit marks both \(r_s\) and \(r_\text{photon}\) on the plot. Trajectories
+    with impact parameters near the critical value can loop around the black hole
+    many times, skimming the photon sphere before eventually escaping or falling in.
+    An initially ingoing photon started between the event horizon and the photon
+    sphere, \(r_s&lt;r_0&lt;r_\text{photon}\), cannot turn around: every allowed value of
+    \(b\) leads to capture.
+  </p>
+</p>
+
+<h3 id="critical-impact-parameter">Critical Impact Parameter:</h3>
+<p>
+	<p>Since the unstable circular null orbit is at \(r=3GM/c^2\), then, for a photon arriving from infinity, 
+	the capture threshold (critical impact parameter) is</p>
+	\[b_{\rm crit}=3\sqrt{3}\,\frac{GM}{c^2}.\]
+
+	The program computes the initial radial velocity directly from the radial first integral 
+	at the selected starting radius \(r_0\). 
+	It rejects combinations of \(b\) and \(r_0\) that do not permit a real radial velocity. 
+	For an initially inward ray starting outside the photon sphere, \(b \lt b_{\rm crit}\) 
+	leads to capture and \(b \gt b_{\rm crit}\) to scattering. An initially inward ray starting inside the photon 
+	sphere is captured for every allowed \(b.\) 
+	Outward launches from that inner region behave differently; Beat 4 explores them.	
+	</p>
+	
+At exactly \(b = b_{\rm crit}\), the ideal inward ray from outside approaches the circular photon orbit asymptotically. 
+Starting on that circle with zero radial velocity instead gives the circular orbit itself	
+</p>	
+
+<h3 id="program-output">Program Output Units and Scaling</h3>
+<p>All lengths must use the same unit. 
+With <code>GM_over_c2 = 1.0</code>, the event horizon is at \(r=2\), the photon sphere at \(r=3\), and \(b_{\rm crit}=3\sqrt{3} \approx 5.1961524 \ldots \) 
+With the chosen \(E=1\) normalization, \(r\) and the "affine parameter" \(\lambda\) use the same length scale. 
+For the purposes of this module, it is sufficient to understand that in general relativity, 
+an affine parameter provides a consistent "ruler" that allows one to measure progress along curves in curved spacetime,
+and <code>d_lambda</code> is the step size used by the RK4 integrator. 
+</p>
+
+
+ <p><em>Experiments that go with this beat:</em> <a href="#exp1">EXP-1</a>, <a href="#exp2">EXP-2</a>, <a href="#exp8">EXP-8</a> 
  in <a href="#experiments">Suggested Experiments</a>.</p>
 
 
 </p>
+</section>
 
 <section id="beat1"><h2>Beat 1 · Capture</h2>
 
-<p>We derive the radial first integral for photon paths in Schwarzschild spacetime. 
-(If you prefer, you may skip the derivation and jump directly to the final equation.)</p>
+<p><b>Before the run: </b>With the same starting radius, what changes when b decreases from 6 to 5?
+<pre><code>python main.py --GM_over_c2 1.0 --r0 20.0 --b 5.0 --lambda_max 200.0 --d_lambda 0.01 --lw 1.5 --dpi 150</code></pre>
+The impact parameter <code>b=5</code> is less than \( 3 \sqrt{3}≈5.19615 .\) 
+Reading the Matplotlib figure and the console output, one observes that the photon curves around the 
+upper side of the black hole and reaches the event horizon at \(r = 2.\) The shaded disk marks the event 
+horizon and the dashed circle marks the photon sphere at \(r = 3.\)
+<ul>
+<li>With \(GM/c^2 = 1\), the critical impact parameter for a photon arriving from infinity is \(3 \sqrt{3} ≈ 5.19615.\)</li>
+<li>The photon does not actually begin at infinity, but starts from \(r_0 = 20.\)</li>
+<li>The chosen value \(b = 5\) lies below the critical impact parameter, so the ingoing photon cannot turn around.</li>
+<li>The RK4 step boundaries do not lie exactly on the event horizon. 
+However, the integrator locates the horizon crossing by linear interpolation within the last step.
+<li>The interpolated \( \Delta \phi \) is  4.37461 rad.</li>
+<li>The interpolated affine parameter is  23.8741. A total of 2,388 run steps were 
+taken out of a maximum of \(200 / 0.01 = 20,000\) allowed steps.</li>
+</ul>
+
+In the following, we present the radial first integral for photon paths in Schwarzschild spacetime.</p>
 
 <p>We then introduce the second-order radial acceleration equation and the azimuthal motion equation 
 before demonstrating their physical applications.</p>
 
 <h3 id="first-integral">First Integral of the Radial Motion</h3>
+
+<details>
+<summary style="text-decoration:underline; color:blue;">Toggle derivation</summary>
 
 <p>Begin with the Schwarzschild metric in the equatorial plane (\(\theta = \pi/2\), so \(d\theta = 0\) and \(\sin\theta = 1\)). 
 For light rays (null geodesics), the spacetime interval is 
@@ -636,16 +694,30 @@ Substitute \(c \frac{dt}{d\lambda}\) and \(\frac{d\phi}{d\lambda}\) back into th
 
 <p>Multiplying through by \(\left(1-\frac{2GM}{c^2r}\right)\) and rearranging isolates \((dr/d\lambda)^2\):</p>
 
-<div class="eq-block"><div class="eq-label">Radial first integral</div>
+</details>
+
+<div><div class="eq-label">Radial first integral</div>
 \[\left(\frac{dr}{d\lambda}\right)^2 = 1 - \left(1-\frac{2GM}{c^2r}\right)\frac{b^2}{r^2}\]
 </div>
+
 
 <p><strong>Sign Choice and Turning Points:</strong> Taking the square root gives:</p>
 \[\frac{dr}{d\lambda} = \pm \sqrt{1 - \left(1-\frac{2GM}{c^2r}\right)\frac{b^2}{r^2}}\]
 <ul>
-  <li><strong>Ingoing Ray:</strong> An inward trajectory starts with \(r\) decreasing with \(\lambda\), selecting the negative root \(\frac{dr}{d\lambda} = -\sqrt{\dots}\).</li>
-  <li><strong>Turning Point:</strong> A point of closest approach (periastron) occurs where \(\frac{dr}{d\lambda} = 0\), requiring \(\left(1-\frac{2GM}{c^2r}\right)\frac{b^2}{r^2} = 1\).</li>
-  <li><strong>Scattered Ray:</strong> If a turning point exists outside the photon sphere (\(r > 3GM/c^2\)), \(\frac{dr}{d\lambda}\) smoothly passes through zero and switches to the positive root \(\frac{dr}{d\lambda} = +\sqrt{\dots}\) as the photon escapes back to infinity.</li>
+  <li><strong>Ingoing Ray:</strong> An inward trajectory starts with \(r\) decreasing with \(\lambda\), 
+  selecting the negative root \(\frac{dr}{d\lambda} = -\sqrt{\dots}\).</li>
+  <li><strong>Outgoing ray:</strong> An outward launch selects the positive root initially.</li>
+  <li><strong>Turning Point:</strong> A point of closest approach (periastron) occurs where \(\frac{dr}{d\lambda} = 0\).
+  This can be a minimum radius for an inward ray that scatters, or a maximum radius for an outward ray that later falls back.</li>
+  <li><strong>Scattered Ray:</strong> If an initially inward ray reaches an outer-region turning point, 
+  \(\frac{dr}{d\lambda}\) smoothly passes through zero and switches to the positive root \(\frac{dr}{d\lambda} = +\sqrt{\dots}\) as the photon escapes back to infinity.</li>
+	<li>
+	<strong>Admissible values of \(b\) are given by</strong>:
+	\(  
+	0 \le b \le b_{\rm max}(r_0) = \frac{r_0} {\sqrt{1 - 2GM /(c^2 r_0)}}
+	\)
+	</li>
+
 </ul>
 
 <h3 id="second-order">Second-Order Radial Equation</h3>
@@ -662,92 +734,84 @@ Substitute \(c \frac{dt}{d\lambda}\) and \(\frac{d\phi}{d\lambda}\) back into th
 <p>The plotted Cartesian coordinates are \(x=r\cos\phi\) and \(y=r\sin\phi\).</p>
 
 
-<h3 id="example-run">Example Run</h3>
-<p>Execute the following:</p>
-<pre><code>python main.py --GM_over_c2 1.0 --r0 20.0 --b 5.0 --lambda_max 200.0 --d_lambda 0.01 --lw 1.5 --dpi 150</code></pre>
-<p>The impact parameter <code>b=5</code> is less than \( 3 \sqrt{3}≈5.19615 .\) 
-Reading the Matplotlib figure and the console output, one observes that the photon curves around the 
-upper side of the black hole and reaches the event horizon at \(r = 2.\) The shaded disk marks the event 
-horizon and the dashed circle marks the photon sphere at \(r = 3.\)
-<ul>
-<li>With \(GM/c^2 = 1\), the critical impact parameter for a photon arriving from infinity is \(3 \sqrt{3} ≈ 5.19615.\)</li>
-<li>The photon does not actually begin at infinity, but starts from \(r_0 = 20.\)</li>
-<li>The chosen value \(b = 5\) lies below the critical impact parameter, so the ingoing photon cannot turn around.</li>
-<li>The RK4 step boundaries do not lie exactly on the event horizon. However, the plot algorithm interpolates the trajectory endpoint so that it lies
-precisely on the horizon rather than undershooting or overshooting it.
-<li>The interpolated \( \Delta \phi \) is  4.37461 rad.</li>
-<li>The interpolated affine parameter is  23.8741. A total of 2,388 run steps were 
-taken out of a maximum of \(200 / 0.01 = 20,000\) allowed steps.</li>
-</ul>
-</p>
 
 <h3><strong>Initially Ingoing Photons Within the Photon Sphere Can Never Turn Around</strong>:</h3>
 
 <p><b>1. Acceleration Argument:</b> For any photon located between the horizon and 
-photon sphere (\(2GM/c^2 < r < 3GM/c^2\)), the factor \(\left(1 - \frac{3GM}{c^2r}\right)\) is strictly negative. Thus:</p>
-\[\frac{d^2r}{d\lambda^2} < 0 \quad (\text{for } L = b > 0)\]
-<p>Because the radial acceleration is strictly inward, an ingoing photon (\(dr/d\lambda < 0\)) is continuously 
+photon sphere (\(2GM/c^2 &lt; r &lt; 3GM/c^2\)), the factor \(\left(1 - \frac{3GM}{c^2r}\right)\) is strictly negative. Thus:</p>
+\[\frac{d^2r}{d\lambda^2} &lt; 0 \quad (\text{for } L = b > 0)\]
+<p>Because the radial acceleration is strictly inward, an ingoing photon (\(dr/d\lambda &lt; 0\)) is continuously 
 pulled faster toward the horizon and can never decelerate to a turning point (\(dr/d\lambda = 0\)).</p>
 
 
 <p><b>2. First Integral Argument:</b> Exploring how the radial first integral also rules 
 out turning points in this inner region is left as an exercise (<a href="#exp5">EXP-5</a>).</p>
 
- <p><em>Experiments that go with this subsection:</em> <a href="#exp3">EXP-3</a>, <a href="#exp5">EXP-5</a>, <a href="#exp12">EXP-12</a>
+ <p><em>Experiments that go with this subsection:</em> <a href="#exp3">EXP-3</a>, <a href="#exp4">EXP-4</a>,
+ <a href="#exp5">EXP-5</a>, <a href="#exp12">EXP-12</a>
  in <a href="#experiments">Suggested Experiments</a>.</p>
 </section>
 
 <section id="beat2">
 <h2>Beat 2 · Whirling</h2>
 
-<p>The total azimuthal bending $\Delta\phi$ depends continuously on how close $b$ is to $b_{\text{crit}}$. 
-Beat 0 presented a run with large $b$, so that the trajectory experienced only mild gravitational deflection</p>
+<p>Beat 0 showed a ray that turned outside the photon sphere and escaped. 
+Now keep the starting radius fixed and move the impact parameter closer to \(b_{\rm crit} \) from above. 
+Predict what will happen to the closest approach and the accumulated azimuth \(\Delta \phi \), 
+then run the following cases.</p>
 
-<p>In the following, we examine what happens as we allow $b$ to approach $b_{\text{crit}} \approx 5.1961524 .$ 
-The photon spends an arbitrarily long affine duration hovering near $r=3$. 
+<p>Here \(\Delta \phi \) is the change in the ray’s polar angle about the black hole between the program’s endpoints. 
+The quantity \(\Delta \phi  / (2 \pi)\)  measures its total azimuthal sweep in revolutions.</p>
 
-Execute these sequences to observe multi-loop winding:</p>
-<pre><code># ~1.39 loops:
+<b>Before the runs: </b>Which changes more strongly near critical: closest radius or accumulated azimuth?
+<pre><code># Total azimuthal sweep: about 1.39 revolutions
 python main.py --r0 20.0 --b 5.205 --lambda_max 400.0 --d_lambda 0.01
 
-# ~3.23 loops:
+# Total azimuthal sweep: about 2.04 revolutions
 python main.py --r0 20.0 --b 5.1963 --lambda_max 600.0 --d_lambda 0.01
 
-# >8 loops (deep whirling near the photon sphere):
+# Total azimuthal sweep: about 2.92 revolutions
 python main.py --r0 20.0 --b 5.196153 --lambda_max 1200.0 --d_lambda 0.005</code></pre>
 
-<p><em>Key takeaway:</em> There is no sharp boundary between "escape" and "whirl"—whirling is 
-simply near-critical scattering where $\Delta\phi$ diverges logarithmically according to $\Delta\phi \sim -\ln(b - b_{\text{crit}})$.</p>
 
-<p><em>Experiments that go with this beat:</em> <a href="#exp4">EXP-4</a>, <a href="#exp6">EXP-6</a>,<a href="#exp7">EXP-7</a>, 
-<a href="#exp8">EXP-8</a>, <a href="#exp10">EXP-10</a>, 
+<p><strong>Key takeaway:</strong> Whirling describes a ray spending a long interval near the photon sphere; it can precede either escape or capture. 
+It is not a third final destination. 
+On the escaping side, moving closer to the critical impact parameter produces progressively more winding.</p>
+
+<p><em>Experiments that go with this beat:</em> <a href="#exp6">EXP-6</a>,<a href="#exp7">EXP-7</a>, 
+<a href="#exp10">EXP-10</a>, 
 <a href="#exp11">EXP-11</a> in <a href="#experiments">Suggested Experiments</a>.</p>
 </section>
 
 
 <section id="beat3">
-<h2>Beat 3 · Unstable Circular Separatrix</h2>
+<h2>Beat 3 · Unstable Circular Photon Orbit</h2>
 
 <p>At the exact threshold $b = 3\sqrt{3}\,GM/c^2$, the effective potential gradient vanishes at $r = 3GM/c^2$. 
 A photon starting at $r_0 = 3$ with this precise impact parameter satisfies both $dr/d\lambda = 0$ and $d^2r/d\lambda^2 = 0$, 
 placing it in a circular photon orbit.</p>
 
 <p>Because this circular orbit corresponds to a maximum of the effective potential barrier, 
-it is <strong>unstable</strong>. Any infinitesimal perturbation causes the photon to spiral away into space or plunge into the black hole.</p>
+it is <strong>unstable</strong>. Small radial disturbances can grow, sending the ray inward or outward.</p>
 
 <h3>1. Launching on the Photon Sphere</h3>
-<p><strong>Before the run:</strong> Set $r_0 = 3$ and use full double-precision $b = 3\sqrt{3}$. What is the expected initial radial acceleration?</p>
+<strong>Before the run:</strong> Set \(r_0 = 3\) and use full double-precision \(b \approx 3\sqrt{3}\). What is the expected 
+initial radial acceleration? Why does a circular numerical trajectory not establish stability?
 <pre><code>python main.py --GM_over_c2 1.0 --r0 3.0 --b 5.196152422706632 --lambda_max 100.0 --d_lambda 0.01 --lw 1.5 --dpi 150</code></pre>
-<p><strong>Observation:</strong> Status <code>lambda_max</code>; radial distance remains $r \approx 3.0$; 
+<strong>Observation:</strong> Status <code>lambda_max</code>; radial distance remains $r \approx 3.0$; 
 total azimuth $\Delta\phi = 57.735\text{ rad}$ ($\approx 9.19\text{ orbits}$). The run terminates due to the 
-path parameter limit <code>lambda_max</code>, not a spatial boundary.</p>
+path parameter limit <code>lambda_max</code>, not a spatial boundary.
 
 <h3>2. Testing Instability</h3>
-<p>Slightly perturb the impact parameter at $r_0 = 3$ to observe the unstable separatrix behavior:</p>
-<pre><code># Slight reduction leads to rapid horizon capture:
-python main.py --r0 3.0 --b 5.196152 --lambda_max 100.0 --d_lambda 0.01
+<p>Experiment with slight perturbations of the impact parameter at $r_0 = 3$ to observe the unstable separatrix behavior:</p>
+<pre><code># Captured
+python main.py --r0 3 --b 5.196152 --direction inward
 
-# Slight increase is kinematically forbidden inside r=3 (imaginary initial velocity).
+# Escapes
+python main.py --r0 3 --b 5.196152 --direction outward
+
+# At r0=3, increasing b above its local maximum is forbidden.
+
 # Starting just outside at r0=3.001 with b=5.196153 leads to escape:
 python main.py --r0 3.001 --b 5.196153 --lambda_max 200.0 --d_lambda 0.01</code></pre>
 
@@ -760,29 +824,45 @@ in <a href="#experiments">Suggested Experiments</a>.</p>
 
 <p>
 While ingoing photons started inside the photon sphere are inexorably captured, an 
-<em>initially outgoing</em> photon ($dr/d\lambda > 0$) launched from $2GM/c^2 < r_0 < 3GM/c^2$ 
+<em>initially outgoing</em> photon ($dr/d\lambda &gt; 0$) launched from $2GM/c^2 &lt; r_0 &lt; 3GM/c^2$ 
 can escape, provided its impact parameter is below critical: $b < b_{\rm crit} = 3\sqrt{3}\,GM/c^2$.
 </p>
+<b>Before the runs: </b>Does ‘inside the photon sphere’ by itself guarantee capture?
 <ul>
-  <li><strong>$b < 3\sqrt{3}$ (Escape):</strong> With a subscritical impact parameter, an initially outwardly directed
-  photon overcomes the inward 
-  radial acceleration $d^2r/d\lambda^2 < 0$, climb out past $r = 3GM/c^2$, and escape to infinity.
-  <pre><code>python main.py --r0 2.5 --b 3 --direction outward --outdir ./figures</code></pre>
+  <li>\(0 \lt b \lt b_{\rm crit}\):  the outward radial motion slows inside the photon sphere but never reaches zero. 
+  The ray crosses the photon sphere and continues outward. A purely radial ray, \(b = 0 \), 
+  also escapes and has constant \(dr/d \lambda = 1\)  in this normalization.
+  <pre><code>python main.py --r0 2.5 --b 3 --direction outward</code></pre>
   </li>
   
-  
-  
-  
-  <li><strong>$b > 3\sqrt{3}$ (Capture via Apoastron):</strong> The photon hits a maximum radial turning 
-  point ($dr/d\lambda = 0$) at $r_{\max} < 3GM/c^2$, turns around, and falls into the horizon.
-  
-  <pre><code>python main.py --r0 2.5 --b 5.3 --direction outward --outdir ./figures</code></pre>
+  <li>
+  \( b = b_{\rm crit}\): the ideal ray approaches \(r = 3 GM/c^2 \)  asymptotically; 
+  it neither crosses the photon sphere nor returns to the horizon.
+  <pre><code># lambda_max is set to 40 due to limitations of finite-precision numerical integration
+  python main.py --r0 2.5 --b 5.196152422706632 --d_lambda 0.001 --lambda_max 40.0 --direction outward</code></pre>
+  </li>
+  <li>\(b_{\rm crit} \lt b \le b_{\rm max}(r_0)\): the ray turns back below the photon sphere, or starts at its maximum radius in 
+  the tangential limiting case, and is captured.
+  <pre><code>python main.py --r0 2.5 --b 5.3 --direction outward</code></pre>
   </li>
 </ul>
 <p>
-This defines the <strong>escape cone</strong> for light emitted near a black hole: only photons emitted within a narrow forward 
+This defines the <strong>escape cone</strong> for light emitted near a black hole: only photons emitted within a restricted forward 
 cone directed away from the black hole can reach distant observers.
 </p>
+
+<p>
+A local observer held at fixed \(r_0\) measures the emission angle \(\alpha\) from the outward radial direction. 
+Its relation to the impact parameter is
+
+\[ \sin{\alpha} = \frac{b}{r_0} \sqrt{1 - \frac{2GM}{c^2 r_9} } \]
+
+Thus a larger \(b\) means a more tangential outward launch. The limiting value \(b = b_{\rm crit} \) 
+sets the boundary of the escape cone. The planar plot shows
+a cross-section of that cone; spherical symmetry supplies its other directions. The cone narrows as the source approaches the horizon.
+
+</p>
+
 
  <p><em>Experiments that go with this subsection:</em> <a href="#exp13">EXP-13</a>
  in <a href="#experiments">Suggested Experiments</a>.</p>
@@ -802,7 +882,9 @@ cone directed away from the black hole can reach distant observers.
         <div class="exp-card" id="exp2"><div class="ec-num">EXP-2 · Introductory</div>
 		<h4>Between Horizon and Photon Sphere</h4>
 		<p>Run <code>python main.py --r0 2.5 --b 3</code>. Repeat with different values of the impact parameter between 0 and 5.590. 
-		(Values above 5.59017 are disallowed, since the initial radial velocity becomes imaginary inside the photon sphere.)
+		
+        At this starting radius, values above the local maximum \(b_{\rm max} = 2.5 \sqrt{5} \) are disallowed.		
+
 		Between horizon and photon sphere, can an initially ingoing allowed ray turn back?</p>
 		</div>
 	  
@@ -823,35 +905,70 @@ cone directed away from the black hole can reach distant observers.
 		  <h4>Between the Horizon and the Photon Sphere</h4>
 		  <p>Beat 1 used the radial-acceleration equation to show that an 
 		  initially ingoing photon inside the photon sphere cannot turn around. 
-		  Re-derive this using the radial first integral \(\left(\frac{dr}{d\lambda}\right)^2 = 1 - \frac{b^2}{f(r)}\), 
-		  where \(f(r) = \frac{r^2}{1 - 2GM/(c^2 r)}\). Show that for \(2 < r < 3\), \(f(r)\) decreases toward the photon sphere, 
-		  making \(f(r) > b^2\) everywhere inside \(r_0\), so \((dr/d\lambda)^2\) remains strictly positive all the way to the horizon.</p>
+		  Re-derive this using the radial first integral: For \(2GM/c^2 \lt r \lt 3GM/c^2\), determine how \(f(r) = r^2/[ 1- 2GM/(c^2r)] \)
+		  changes as an inward ray moves to smaller \(r.\) Use 
+		  the allowed initial condition at \(r_0\) to decide whether 
+		  the radial first integral can reach zero before the horizon. Include \(b=0\) in your reasoning.
+		  </p>
 		</div>
 
 
         <div class="exp-card" id="exp6"><div class="ec-num">EXP-6 · Intermediate</div><h4>Locate the Capture Threshold</h4><p>With the default <code>GM_over_c2=1</code> and <code>r0=20</code>, bracket the transition between capture and escape by running <code>python main.py --b VALUE</code> for a sequence of trial values. Refine the bracket and compare your estimate with \(3\sqrt{3}\approx5.19615\). Very near the threshold, increase <code>--lambda_max</code> if needed and repeat with a smaller <code>--d_lambda</code> before trusting the classification.</p></div>
-        <div class="exp-card" id="exp7"><div class="ec-num">EXP-7 · Intermediate</div><h4>Closest Approach and the Radial First Integral</h4><p>Choose several escaping trajectories, e.g. <code>python main.py --b 6.0</code>. For each reported closest-approach radius \(r_{\min}\), test \(1=(1-2(GM/c^2)/r_{\min})b^2/r_{\min}^2\), using <code>GM_over_c2</code> for \(GM/c^2\). Compute the absolute residual between the two sides and see how it changes when <code>--d_lambda</code> is reduced.</p></div>
-        <div class="exp-card" id="exp8"><div class="ec-num">EXP-8 · Intermediate / Advanced</div><h4>Scale Invariance</h4><p>Multiply <code>--GM_over_c2</code>, <code>--r0</code>, <code>--b</code>, <code>--lambda_max</code>, and <code>--d_lambda</code> by the same positive factor, e.g. <code>python main.py --GM_over_c2 2 --r0 40 --b 10 --lambda_max 400 --d_lambda 0.02</code>. Compare the closest approach divided by <code>GM_over_c2</code> and \(\Delta\phi\) with the original run; both are printed in the console summary, so they can be compared numerically to the displayed precision (for an exact comparison, use the console's "Reproduce this exact run with:" values, or call <code>physics_photon.integrate_photon_orbit</code> directly). Then compare the two plotted trajectories visually and confirm that <code>x/GM_over_c2</code> and <code>y/GM_over_c2</code> trace the same dimensionless path. (main.py does not print individual trajectory points; a numeric point-by-point comparison of <code>x</code> and <code>y</code> requires calling <code>physics_photon.integrate_photon_orbit</code> directly from Python.) Explain why changing only <code>--GM_over_c2</code> alone would instead change the dimensionless orbit.</p></div>
-        <div class="exp-card" id="exp9"><div class="ec-num">EXP-9 · Advanced</div><h4>The Circular Photon Orbit</h4><p>Run <code>python main.py --r0 3 --b 5.196152422706632</code>. Verify that the ideal trajectory remains on the photon sphere and normally ends with status <code>lambda_max</code>. This orbit is a finely tuned unstable separatrix. At <code>r0=3</code>, decreasing <code>b</code> slightly (for example <code>--b 5.196152</code>) produces capture; increasing <code>b</code> is not a legal initial condition there — the program will reject anything above the printed critical value, because at <code>r0=3</code> the locally-allowed maximum <code>b</code> and the global critical impact parameter \(b_{\rm crit}=3\sqrt{3}\) coincide exactly. For a nearby escaping case, try <code>python main.py --r0 3.1 --b 5.20</code>.</p></div>
+        <div class="exp-card" id="exp7"><div class="ec-num">EXP-7 · Intermediate</div>
+		<h4>Closest Approach and the Radial First Integral</h4><p>Choose several escaping trajectories launched <em>inward</em> (i.e. the default <code>direction</code>) from \(r_0=20\), 
+		e.g. <code>python main.py --b 6.0</code>, so that closest approach, if it exists, is associated with a turning point. 
+		For each reported closest-approach radius \(r_{\min}\), test \(1=(1-2(GM/c^2)/r_{\min})b^2/r_{\min}^2\), using <code>GM_over_c2</code> for \(GM/c^2\). 
+		Compute the absolute residual between the two sides and see how it changes when <code>--d_lambda</code> is reduced.</p></div>
+        <div class="exp-card" id="exp8"><div class="ec-num">EXP-8 · Intermediate / Advanced</div><h4>Scale Invariance</h4>
+        <p>First run <code>python main.py --GM_over_c2 1 --r0 20 --b 6 --lambda_max 200 --d_lambda 0.01</code>. 
+		Then multiply all five length-scale settings by two: 
+		<code>python main.py --GM_over_c2 2 --r0 40 --b 12 --lambda_max 400 --d_lambda 0.02</code>. 
+		Divide each reported closest approach by its own <code>GM_over_c2</code> and compare the results and \(\Delta \phi\). 
+		Compare the plotted shapes after accounting for the doubled axis scale. 
+		Explain why changing only <code>GM_over_c2</code> would produce a different dimensionless orbit.
+		</p></div>
+        <div class="exp-card" id="exp9"><div class="ec-num">EXP-9 · Advanced</div>
+		<h4>The Circular Photon Orbit</h4><p>Run <code>python main.py --r0 3 --b 5.196152422706632</code>. 
+		Verify that the ideal trajectory remains on the photon sphere and normally ends with status <code>lambda_max</code>. 
+		This orbit is a finely tuned unstable separatrix. At <code>r0=3</code>, decreasing <code>b</code> slightly 
+		(for example <code>--b 5.196152</code>) produces capture; increasing <code>b</code> above 5.196152422706632 is not a legal initial 
+		condition there — the program will reject anything 
+		
+		above the local kinematic maximum, whose exact value here is \( 3\sqrt{3}.\) 
+		For a nearby escaping case, 
+		try <code>python main.py --r0 3.1 --b 5.20</code>.</p></div>
         <div class="exp-card" id="exp10"><div class="ec-num">EXP-10 · Advanced</div><h4>Near-Critical Whirling</h4><p>With the default <code>r0=20</code>, try escaping values such as <code>python main.py --b 5.3</code>, then <code>--b 5.25</code>, <code>--b 5.22</code>, and <code>--b 5.205</code>. Record \(\Delta\phi\) and closest approach. Observe how the photon accumulates increasing azimuth near \(r=3\) as the threshold is approached.</p></div>
-        <div class="exp-card" id="exp11"><div class="ec-num">EXP-11 · Advanced</div><h4>Numerical Convergence Near the Photon Sphere</h4><p>Repeat one near-critical case, e.g. <code>b=5.205</code>, with <code>--d_lambda 0.04</code>, <code>0.02</code>, <code>0.01</code>, and <code>0.005</code> in turn. Make a small table of step size, status, closest approach, \(\Delta\phi\), and step count (all printed in the console summary). \(\Delta\phi\) and the final affine parameter are interpolated to the exact stopping surface and converge cleanly as <code>d_lambda</code> shrinks; the reported closest approach, by contrast, is simply the smallest sampled radius along the path, not an interpolated turning point, so it can show a little run-to-run jitter even as the other quantities converge smoothly — note that distinction rather than expecting every column to improve monotonically. Do not use visual smoothness alone as an accuracy test.</p></div>
+        <div class="exp-card" id="exp11"><div class="ec-num">EXP-11 · Advanced</div>
+		<h4>Numerical Convergence Near the Photon Sphere</h4><p>Repeat one near-critical case, e.g. 
+		<code>b=5.205</code>, with <code>--d_lambda 0.04</code>, <code>0.02</code>, <code>0.01</code>, and <code>0.005</code> 
+		in turn. Make a small table of step size, status, closest approach, \(\Delta\phi\), final affine parameter, and step count 
+		(all printed in the console summary). \(\Delta\phi\) and the final affine parameter are 
+		reported at a numerically interpolated crossing of the stopping surface; compare their changes as the step is reduced.
+		
+		The reported closest 
+		approach, by contrast, is simply the smallest sampled radius along the path, not an interpolated turning point, 
+		so it can show a little run-to-run jitter even as the other quantities converge smoothly — note that distinction rather 
+		than expecting every column to improve monotonically. Do not use visual smoothness alone as an accuracy test.</p></div>
 
 
 		<div class="exp-card" id="exp12"><div class="ec-num">EXP-12 · Advanced</div>
 		  <h4>Tangential Launches and Local Kinematic Bounds</h4>
 		  <p>A photon launched tangentially (zero initial radial velocity) requires \(b = \frac{r_0}{\sqrt{1 - 2GM/(c^2 r_0)}}\). 
 		  Try <code>python main.py --r0 6.0 --b 7.3484692283495345</code>: because \(r_0 > 3GM/c^2\), radial acceleration is positive 
-		  and the ray escapes. Next, try <code>python main.py --r0 2.5 --b 5.590169943749475</code>: confirm capture, 
+		  and the ray escapes. Next, try <code>python main.py --r0 2.5 --b 5.59016</code>: confirm capture, 
 		  explaining how the sign of \(\frac{d^2r}{d\lambda^2}\) differs inside versus outside the photon sphere. Finally, 
-		  try <code>--r0 3.0 --b 5.196152422706632</code> (EXP-9) to confirm the stationary circular orbit separatrix.</p>
+		  try <code>python main.py --r0 3.0 --b 5.196152422706632</code> (EXP-9) to confirm the constant-radius circular orbit separatrix.</p>
 		</div>
 		<div class="exp-card" id="exp13">
 		  <div class="ec-num">EXP-13 · Advanced</div>
 		  <h4>Outgoing Rays and the Emission Cone</h4>
-		  <p>Consider a light source located at $r_0 = 2.5$. If photons are emitted in various outward 
-		  directions ($dr/d\lambda > 0$), show using the radial first integral that only rays with impact parameters $b < 3\sqrt{3} \approx 5.19615$ 
-		  can cross the photon sphere and escape. Rays emitted with $5.19615 < b \le 5.59017$ reach an outer turning point $r_{\max} < 3$ before 
-		  falling back into the horizon. Explain how this determines the angular size of the black hole's escape cone for a local observer at $r_0$.</p>
+		  
+		  <p>With <code>GM_over_c2=1</code>, consider a source held at \(r_0=2.5\). Use the radial first 
+		  integral to explain which outward launches cross the photon sphere, which turn back, 
+		  and what happens at the exact critical impact parameter. Then use the local emission-angle relation in 
+		  Beat 4 to calculate the escape cone’s half-angle. Repeat the angle calculation at a radius closer 
+		  to the horizon and describe how the cone changes. 
+		  Check representative subcritical and supercritical rays with <code>--direction outward</code>.</p>
 		</div>
 
 
@@ -874,6 +991,13 @@ cone directed away from the black hole can reach distant observers.
         <tr><td class="pname">--dpi</td><td class="pdefault">150</td><td>dpi</td><td>Resolution of the saved PNG. Must be a positive integer. Ignored unless <code>--outdir</code> is also given.</td></tr>
         <tr><td class="pname">--outdir</td><td class="pdefault">None</td><td>path</td><td>Folder for an additional timestamped PNG. The figure is always shown on screen; supplying <code>--outdir</code> also saves a copy there and does not suppress the on-screen display. The folder is created if it does not already exist.</td></tr>
       </tbody></table>
+      <div class="note"><strong>Input checking:</strong> The physics layer raises explanatory <code>ValueError</code> exceptions for invalid inputs and caps a single run at five million requested RK4 steps, including inputs so extreme (e.g. an astronomically small <code>d_lambda</code> paired with a huge <code>lambda_max</code>) that the requested-step count itself would not fit in a finite number — that case is rejected the same way as an ordinary excessive step count, not left to overflow. A <code>RuntimeError</code> is raised if numerical stepping produces a nonphysical, non-finite, or numerically overflowing state (for example a starting radius so large that intermediate arithmetic exceeds the range of a Python float). <code>main.py</code> catches <code>ValueError</code>, <code>RuntimeError</code>, <code>OSError</code> (for example an unwritable <code>--outdir</code>), and, as a last line of defense, <code>OverflowError</code>, and reports them as a single-line command-line error rather than a Python traceback.</div>
+      <div class="note"><strong>Meaning of <code>escaped</code>:</strong> The program uses this status after a photon has turned outward 
+	  and reached <code>escape_radius = 2*r0</code>, including a photon that starts exactly tangentially (zero initial radial velocity) 
+	  at a radius outside the photon sphere, which is pushed outward immediately. It is a practical stopping convention; 
+	  the program does not integrate the photon all the way to infinity. The recorded <code>lambda_final</code> and \(\Delta\phi\) are 
+	  interpolated to the exact <code>escape_radius</code> crossing (the same treatment already used at the event horizon), 
+	  not merely the first sample beyond it.</div>
 </section>
 <section id="validity"><h2>Domain of Validity</h2><p>Educational equatorial Schwarzschild null geodesics only: no spin, plasma or multi-ray imaging. “Escaped” stops at finite <code>2r0</code>; <code>Δφ</code> is finite-interval Schwarzschild-coordinate azimuth, not the asymptotic deflection angle. The circular orbit is unstable. Event crossing uses linear interpolation even though the underlying step uses RK4. Closest approach is not interpolated. A few ulps above the computed local bound may be accepted as tangential by the floating-point tolerance; that does not add a physical solution. If an event is not reached by <code>lambda_max</code>, status records the cutoff rather than a third physical destination.</p></section>
 <section id="related">
@@ -891,6 +1015,8 @@ cone directed away from the black hole can reach distant observers.
   </section>
 
 
+
+</main>
   <!-- FOOTER -->
 <footer>
   <em>Gravity from the Ground Up</em> &middot; 
@@ -898,5 +1024,4 @@ cone directed away from the black hole can reach distant observers.
   Python programs © 2024&ndash;2026 Thomas Yee &middot;
   <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> &middot;
 </footer>
-</main>
 </div></body></html>
