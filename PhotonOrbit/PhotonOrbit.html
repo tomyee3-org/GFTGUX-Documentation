@@ -447,7 +447,7 @@ General relativity describes light as following null geodesics. This tutorial ex
 		For a non-rotating black hole, this would be at 1.5 times the event horizon radius.</li>
 		
 		
-        <li><strong>Photon Sphere:</strong>The spherical surface at \(r = 3GM/c^2 \) containing unstable circular light paths.</li>
+        <li><strong>Photon Sphere: </strong>The spherical surface at \(r = 3GM/c^2 \) containing unstable circular light paths.</li>
 
 
         <li><strong>Impact Parameter:</strong> A conserved measure of the ray’s angular momentum 
@@ -490,7 +490,7 @@ it is not an observer’s photograph or a map of proper spatial distances.</p>
 A photon traveling along a <b><i>null geodesic</i></b> and passing by a black hole may experience any of several fates:</p>
 <ul>
 <li>It can be captured by the black hole and fall to the <b><i>event horizon</i></b>.</li>
-<li>If its <b><i>impact parameter</i></b> is above the capture threshold, it may escape.</li>
+<li>If the magnitude of its <b><i>impact parameter</i></b> is above the capture threshold, it may escape.</li>
 <li>If the photon passes near the <b><i>critical impact parameter</i></b>, it can spend a long time whirling close to the unstable <b><i>photon sphere</i></b>, 
 bending through many radians before finally escaping or falling in.</li>
 </ul>
@@ -528,7 +528,7 @@ The reported closest approach is the smallest sampled radius.
 EXP-7 examines its difference from the turning-point value predicted by the radial first integral.
 
 <h3 id="schwarzschild">Schwarzschild Geometry and Null Geodesics:</h3>
-<p>The Schwarzschild equation describes the spacetime geometry around 
+<p>The Schwarzschild metric describes the spacetime geometry around 
       a non-rotating black hole of mass \(M\):
        \[
           ds^2 = -\left(1-\frac{2GM}{c^2 r}\right)c^2 dt^2
@@ -554,8 +554,8 @@ and angular momentum \(L\) along the geodesic. It is convenient to work with the
           b = \frac{L}{E}.
      \]
 Large or small \(|b|\) characterizes how “grazing” the trajectory is. Because both \(E\) and \(L\) 
- are conserved, \(b\) is conserved along the entire geodesic. Large \(b\) 
- corresponds to more strongly grazing motion, while sufficiently small \(b\) 
+ are conserved, \(b\) is conserved along the entire geodesic. Large \(|b|\) 
+ corresponds to more strongly grazing motion, while sufficiently small \(|b|\) 
  can lead to capture.
  </p> 
  
@@ -613,7 +613,7 @@ sphere is captured for every allowed \(b.\)
 Outward launches from that inner region behave differently; Beat 4 explores them.</p>	
 	
 <p>At exactly \(|b| = b_{\rm crit}\), the ideal inward ray from outside approaches the circular photon orbit asymptotically. 
-Starting on that circle with zero radial velocity instead gives the circular orbit itself	
+Starting on that circle with zero radial velocity instead gives the circular orbit itself.	
 </p>	
 
 <h3 id="program-output">Program Output Units and Scaling</h3>
@@ -656,7 +656,7 @@ However, the integrator locates the horizon crossing by linear interpolation wit
 taken out of a maximum of \(200 / 0.01 = 20,000\) allowed steps.</li>
 </ul>
 
-In the following, we present the radial first integral for photon paths in Schwarzschild spacetime.</p>
+<p>In the following, we present the radial first integral for photon paths in Schwarzschild spacetime.</p>
 
 <p>We then introduce the second-order radial acceleration equation and the azimuthal motion equation 
 before demonstrating their physical applications.</p>
@@ -826,7 +826,7 @@ python main.py --r0 3 --b 5.196152 --direction inward
 # Escapes
 python main.py --r0 3 --b 5.196152 --direction outward
 
-# At r0=3, increasing b above its local maximum is forbidden.
+# At r0=3, increasing the magnitude of b above its local maximum is forbidden.
 
 # Starting just outside at r0=3.001 with b=5.196153 leads to escape:
 python main.py --r0 3.001 --b 5.196153 --lambda_max 200.0 --d_lambda 0.01</code></pre>
@@ -874,8 +874,11 @@ Its relation to the impact parameter is
 
 \[ \sin{\alpha} = \frac{|b|}{r_0} \sqrt{1 - \frac{2GM}{c^2 r_0} } \]
 
-Thus a larger \(b\) means a more tangential outward launch. The limiting value \(b = b_{\rm crit} \) 
-sets the boundary of the escape cone. The planar plot shows
+Thus a larger \(|b|\) means a more tangential outward launch. The limiting value \(|b| = b_{\rm crit} \) 
+sets the boundary of the escape cone. 
+Here \(\alpha\) is the nonnegative angle from the outward radial direction; the sign of \(b\) 
+separately selects the azimuthal orientation.
+The planar plot shows
 a cross-section of that cone; spherical symmetry supplies its other directions. The cone narrows as the source approaches the horizon.
 
 </p>
@@ -950,7 +953,7 @@ a cross-section of that cone; spherical symmetry supplies its other directions. 
 		This orbit is a finely tuned unstable separatrix. 
 		
 		At \(r_0=3,\) the local kinematic maximum is \(3 \sqrt{3};\) decreasing \(|b|\) slightly produces capture;
-        increasing the magnitude appreciably beyond this value is not an allowed initial condition
+        increasing the magnitude appreciably beyond this value is not an allowed initial condition.
 
 		For a nearby escaping case, 
 		try <code>python main.py --r0 3.1 --b 5.20</code>.</p></div>
