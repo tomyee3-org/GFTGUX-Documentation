@@ -362,6 +362,11 @@ main #version_build { background: transparent; border: 0; border-radius: 0; box-
 main { min-width: 0; }
     @media (max-width: 740px) {
       .param-table { display: block; max-width: 100%; overflow-x: auto; }
+      mjx-container[jax="CHTML"][display="true"] {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
       code { overflow-wrap: anywhere; }
     }
 	
@@ -430,7 +435,7 @@ main { min-width: 0; }
 </nav>
 <main>
 
-<p id="version_build" style="font-size:0.7em; color:#666; margin-top:-32px;">Version 1.7.1&nbsp;&nbsp;&nbsp;&nbsp;Build 9ed3b2286a5c </p>
+<p id="version_build" style="font-size:0.7em; color:#666; margin-top:-32px;">Version 1.8.0&nbsp;&nbsp;&nbsp;&nbsp;Build ee79fad5e925 </p>
 <p class="cursor-tip"><strong>Plot tip:</strong> Hover your cursor over a graph in the Matplotlib window. Its (x, y) position in the graph’s coordinates appears in the lower right corner of the window.</p>
 
 <section id="tutorial-description" style="max-width: 800px; margin: 0 auto; font-family: sans-serif; line-height: 1.6; padding: 0px;">

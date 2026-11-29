@@ -1,9 +1,72 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>PhotonOrbit 1.5.0 Release Notes</title></head>
-<body><h1>PhotonOrbit 1.5.0 Release Notes</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PhotonOrbit 1.8.0 Release Notes</title></head><body>
+<h1>PhotonOrbit 1.8.0 Release Notes</h1>
+<p><b>Version:</b> 1.8.0<br><b>Build:</b> ee79fad5e925<br><b>Date:</b> 2026-11-29</p>
+<h2>Release Status</h2>
+<p>Audit51 approved the Kickoff5 candidate (Version 1.7.1, Build 9ed3b2286a5c). This candidate incorporates the figure and software fixes from that review. The new layout and figures are pending Audit52.</p>
+<h2>Open Bugs</h2>
+<p>The reported legend and label overlaps have been fixed in the regenerated examples. No change to the trajectory equations or integration was required.</p>
+<h2>Major Improvements in This Release</h2>
+<ul>
+<li>Moved the legend and run diagnostics below the trajectory and shortened the axis labels, so both first-run examples show the full path and entry point. Titles and saved filenames distinguish the near-critical examples using ten significant digits for <code>b</code>; provenance still stores the exact input.</li>
+<li>Corrected the overflow message for an extreme <code>r0</code> and wrote the sidecar's direction value without shell quotes.</li>
+<li>Allowed wide display equations in the Help to scroll within the page on narrow screens.</li>
+<li>Added signed impact parameters. Positive <code>b</code> produces counterclockwise motion, negative <code>b</code> clockwise motion, and opposite signs mirror a trajectory without changing its radial outcome. Negative decimal and scientific-notation CLI values are accepted, recorded in provenance and retained by reproduction commands.</li>
+<li>Retained the Version 1.6.0 <code>--direction inward|outward</code> option. Direction chooses the initial radial-velocity root independently of the sign of <code>b</code>; a ray may turn naturally during integration.</li>
+<li>Changed console numerical diagnostics and the local-bound error value to Python round-trip float precision. Plot annotations remain compact. This exposes the small distinction between the sampled closest radius and the mathematical turning point for convergence exercises.</li>
+<li>Rebuilt the single canonical Help by merging the strongest material from the archived formats. The tutorial now introduces plot geometry before derivation; distinguishes the areal coordinate, affine parameter and locally measured quantities; develops capture, escape, whirling, circular-orbit instability and the inner-region escape cone; and supplies thirteen linked experiments.</li>
+<li>Kept all equations as editable MathJax source. The Help explains magnitude comparisons for signed <code>b</code>, gives the physical SI impact-parameter relation and distinguishes initial radial direction from azimuthal orientation.</li>
+<li>Updated documentation tests for the single canonical Help, heading anchors, multiple commands per block and the merged experiments. The suite numerically checks scale invariance and the documented winding counts rather than depending on obsolete command order or filename variants.</li>
+<li>Regenerated six representative figures, console summaries and provenance sidecars with Version 1.8.0, and arranged the Sample Outputs Guide in Beat order, with two figures for Beat 4.</li>
+</ul>
+<h2>Test Suite Growth</h2>
+<p>The canonical suite grew from 135 methods in 1.6.0 to 144: five signed-impact-parameter regressions, three console-precision checks, and one check of the Help’s winding counts. The 125 program tests and 19 Help/Guide checks now also cover the revised figure layout, sidecar direction, and overflow message. All 144 pass under CPython 3.12.14 with NumPy 2.3.5, Matplotlib 3.10.8, the noninteractive Agg backend and RuntimeWarnings treated as errors. The six Guide commands were rerun with empty stderr; their current-build figures, console summaries and provenance sidecars are included with the candidate. An additional executable-Help pass ran 26 complete tutorial commands successfully.</p>
+<h2>Known Limitations</h2>
+<ul>
+<li>The model follows one equatorial null geodesic in Schwarzschild spacetime. It does not include spin, plasma, multi-ray imaging or research-grade ray tracing.</li>
+<li><code>escaped</code> means reaching the finite radius <code>2*r0</code> while moving outward. A <code>lambda_max</code> cutoff is a termination condition, not a physical destination.</li>
+<li>The closest radius is a sampled minimum. Horizon and escape crossings use linear interpolation within the last RK4 step, so near-critical conclusions require step-size checks.</li>
+<li><code>Delta phi</code> is accumulated finite-interval Schwarzschild-coordinate azimuth, not the conventional asymptotic deflection angle.</li>
+<li>The local kinematic-bound tolerance may accept a few floating-point values just above the computed bound as tangential; it does not create additional physical solutions.</li>
+<li>Reproduction commands preserve PhotonOrbit inputs and its rendering options, but do not fix the ambient Matplotlib environment, so independently generated pixels may differ.</li>
+<li>The Help loads MathJax from a public CDN. Offline, the prose and TeX source remain readable, but equations are not typeset.</li>
+</ul>
+<h2>Known Minor Maintenance Items</h2>
+<p>No known maintenance item blocks audit. Future work could bundle MathJax for offline typesetting or replace the documented few-ulp local-bound tolerance in a separately reviewed boundary-behavior change.</p>
+<h2>Version Identification</h2>
+<p><code>MODEL_VERSION = 1.8.0</code>; <code>BUILD_ID = ee79fad5e925</code>. The minor version advances for the visible plot and filename changes. Version 1.7.0 introduced the signed public parameter behavior. Version 1.7.1 adds the console-precision and documentation-test corrections. The build covers the four executable modules after newline normalization; tests and documents are excluded.</p>
+<h3>Retained earlier release-note history</h3>
+<h3>PhotonOrbit 1.6.0 Release Notes</h3>
+<p><b>Version:</b> 1.6.0<br><b>Build:</b> a7ec3a0e435c<br><b>Date:</b> 2026-11-19</p>
+
+<h3>Release Status</h3>
+<p>Direction-option update prepared for source control and review. This version adds a user-visible launch-direction control; previous approvals apply to the historical versions below, not to this new feature.</p>
+
+<h3>Open Bugs</h3>
+<p>No known unresolved defect was found in the checks recorded for this update. Independent review of the new outward branch has not yet been completed.</p>
+
+<h3>Major Improvements in This Release</h3>
+<ul><li>Added --direction inward|outward, default inward. The integrator and driver accept the same keyword-only option while preserving all existing positional arguments.</li><li>The option selects the initial radial-velocity root only. Outward rays inside the photon sphere may escape or turn back and be captured. Tangential starts are identical for both choices.</li><li>Console and plot annotations, saved filenames, provenance and reproduction commands identify the initial direction.</li><li>Updated the single canonical Help and regenerated six Guide figures, including two outward launches from r0=2.5.</li></ul>
+
+<h3>Test Suite Growth</h3>
+<p>The uploaded suite contains 128 test methods. Seven new physical/end-to-end regressions bring the current count to 135. Existing documentation contracts now include the direction default and the additional Guide examples. All 135 tests passed without failures or skips in 14.546 seconds on Linux (Python 3.12.14, NumPy 2.3.5, Matplotlib 3.10.8). The four original inward examples have samples and physics diagnostics identical to the uploaded 1.5.0 implementation. Six CLI examples were rerun and their figures regenerated with this build.</p>
+
+<h3>Known Limitations</h3>
+<ul><li>Equatorial Schwarzschild null geodesics only; no spin, plasma or multi-ray imaging.</li><li>Escaped means reaching 2r0 with outward motion, not integrating to infinity. A finite affine cutoff is not a physical destination.</li><li>The closest radius is sampled. Event crossings are linearly interpolated; near-critical trajectories need resolution checks.</li><li>Changing the initial direction leaves the sign of angular momentum unchanged. It is not a clockwise/counterclockwise switch.</li><li>At exactly zero radial speed, inward and outward give the same initial state, including the unstable exactly circular photon orbit.</li><li>The Help is based on the canonical 1.5.0 documentation supplied in the October 12 documentation archive, which matches the uploaded executable build. The supplied code ZIP did not contain Help files.</li></ul>
+
+<h3>Known Minor Maintenance Items</h3>
+<p>Matplotlib style and environment are not fixed by reproduction commands, so reproduced image pixels need not be identical across environments. The numerical resolution near the separatrix remains the user's responsibility.</p>
+
+<h3>Version Identification</h3>
+<p>MODEL_VERSION 1.6.0; BUILD_ID a7ec3a0e435c. The minor version is increased for the new public option and trajectory behaviour. The build covers the four executable core modules after newline normalization; tests and documents are excluded.</p>
+<h3>Retained earlier release-note history</h3>
+<p>The records below describe earlier artifacts and approvals.</p>
+<h3>PhotonOrbit 1.5.0 Release Notes</h3>
+
 <p><b>Version:</b> 1.5.0<br><b>Build:</b> a8778e60ea78<br>
 <b>Date:</b> 2026-09-28</p>
-<h2>Release Status</h2>
+
+<h4>Release Status</h4>
+
 <p>Version 1.5.0 is approved for release: Claude's independent Audit41
 (2026-09-28) recommended release as delivered, with no P1–P3 finding.
 Claude also independently ran all 130 tests without failures or skips.
@@ -12,11 +75,15 @@ approved 1.4.0 release, whose full record is preserved below; that version
 passed four independent review rounds. The current two student tutorials
 share one core codebase, test suite and SampleOutputs Guide. Version 1.5.0
 reflects the student-visible plot-layout change.</p>
-<h2>Open Bugs</h2>
+
+<h4>Open Bugs</h4>
+
 <p>None. Claude's Audit41 found no P1–P3 defect and approved release.
 The one P4 test-coverage observation is listed under Known Minor
 Maintenance Items.</p>
-<h2>Major Improvements in This Release</h2>
+
+<h4>Major Improvements in This Release</h4>
+
 <ul>
 <li>Preserved the prior Reference Guide byte for byte as
 <code>PhotonOrbit-original.html</code>. Created styled Claude and Grok
@@ -38,7 +105,9 @@ annotation placement, and retain dedicated assertions for the documentation
 caveats. A program-only checkout can run numerical tests with document checks
 skipped; exactly one tutorial present is a test error.</li>
 </ul>
-<h2>Test Suite Growth</h2>
+
+<h4>Test Suite Growth</h4>
+
 <p>The last approved 1.4.0 release had 123 tests; this candidate has 130.
 Existing scientific, CLI, provenance, concurrency and ten-experiment checks
 remain. The new checks compare both tutorial styles against the same guide
@@ -47,7 +116,9 @@ plot text is outside the trajectory axes. The flattened-layout test remains
 a one-test smoke check, not a duplicate full run. From the program directory:
 <code>MPLBACKEND=Agg PYTHONWARNINGS=error::RuntimeWarning python3 -m unittest discover -s tests -p test_physics_photon.py -q</code>.
 All 130 tests passed in 10.673 seconds under CPython 3.12.14 with RuntimeWarnings treated as errors.</p>
-<h2>Known Limitations</h2>
+
+<h4>Known Limitations</h4>
+
 <ul>
 <li>The model follows one equatorial null geodesic in Schwarzschild spacetime:
 no spin, plasma, multi-ray camera or research-grade ray tracing.</li>
@@ -62,7 +133,9 @@ computed local kinematic bound. These do not represent physical additional
 initial conditions. The Claude tutorial uses CDN-hosted MathJax for typeset
 equations; offline TeX remains readable as source.</li>
 </ul>
-<h2>Known Minor Maintenance Items</h2>
+
+<h4>Known Minor Maintenance Items</h4>
+
 <ul>
 <li>The local kinematic-bound guard could use the maximum of the two
 documented, algebraically equivalent floating-point bound formulas instead
@@ -74,14 +147,18 @@ distribution requires it.</li>
 SampleOutputs Guide for internal review vocabulary. Claude checked all three
 directly and found them clean in this release.</li>
 </ul>
-<h2>Version Identification</h2>
+
+<h4>Version Identification</h4>
+
 <p>MODEL_VERSION 1.5.0; BUILD_ID <code>a8778e60ea78</code>.
 The normalized SHA-256 build covers <code>physics_photon.py</code>,
 <code>driver_photon.py</code>, <code>main.py</code>, <code>plot_photon.py</code>.
 Version 1.4.0 used Build 93ed2226486b. In this release only the version
 declaration in physics and the figure annotation in plotting changed;
 the underlying geodesic integrator and CLI arguments are unchanged.</p>
-<h2>Earlier approved 1.4.0 release-note record</h2>
+
+<h4>Earlier approved 1.4.0 release-note record</h4>
+
 <p>The historical sections below pertain to Version 1.4.0, Build
 <code>93ed2226486b</code>, dated 2026-09-02. Their test counts and recommendations
 are archival and are not statements about this 1.5.0 candidate.</p>
@@ -89,48 +166,62 @@ are archival and are not statements about this 1.5.0 candidate.</p>
 
 
 
+
 <h3>Release Status</h3>
-<p>Version 1.4.0 concludes a kickoff regression-suite build followed by four rounds of independent review involving Claude, Codex, Copilot, and Gemini. The reviewers verified the Schwarzschild null-geodesic equations of motion against an independently re-derived first integral and potential-maximization argument; the event-horizon, photon-sphere, and critical-impact-parameter closed forms; the fourth-order Runge&ndash;Kutta integration and its linear event-location interpolation; input validation and extreme-value/floating-point behavior; scale invariance; plotting, output-file collision avoidance, and provenance/reproducibility; Help-file scientific and pedagogical accuracy; Version/Build synchronization; and regression coverage in both the canonical and flattened upload layouts. No release-blocking defect remains. Copilot and Gemini both report no functional concern in the final review round, and Gemini states the codebase is structurally complete and ready for Prof. Schutz to evaluate for the second edition of <i>Gravity from the Ground Up</i>. The program is sufficiently robust, accurate, and clear for student use within the tutorial scope and limitations described below.</p>
+
+<p>Version 1.4.0 concludes a kickoff regression-suite build followed by four rounds of independent review involving Claude, Codex, Copilot, and Gemini. The reviewers verified the Schwarzschild null-geodesic equations of motion against an independently re-derived first integral and potential-maximization argument; the event-horizon, photon-sphere, and critical-impact-parameter closed forms; the fourth-order Runge–Kutta integration and its linear event-location interpolation; input validation and extreme-value/floating-point behavior; scale invariance; plotting, output-file collision avoidance, and provenance/reproducibility; Help-file scientific and pedagogical accuracy; Version/Build synchronization; and regression coverage in both the canonical and flattened upload layouts. No release-blocking defect remains. Copilot and Gemini both report no functional concern in the final review round, and Gemini states the codebase is structurally complete and ready for Prof. Schutz to evaluate for the second edition of <i>Gravity from the Ground Up</i>. The program is sufficiently robust, accurate, and clear for student use within the tutorial scope and limitations described below.</p>
+
 
 <h3>Major Improvements in This Release</h3>
+
 <ul>
-<li>Independently re-derived and verified the governing physics &mdash; the radial first integral <code>(dr/d&lambda;)&sup2; = E&sup2; &minus; (L&sup2;/r&sup2;)(1&minus;2M/r)</code>, the radial acceleration <code>d&sup2;r/d&lambda;&sup2; = (L&sup2;/r&sup3;)(1&minus;3M/r)</code>, the angular equation <code>d&phi;/d&lambda; = L/r&sup2;</code>, and the event horizon, photon sphere, and critical impact parameter at 2M, 3M, and 3&radic;3&thinsp;M &mdash; against a from-scratch finite-difference cross-check and a potential-maximization argument, and built the program's first regression suite (89 tests) covering the physics, input validation, plotting, output, and Help-file content.</li>
+<li>Independently re-derived and verified the governing physics — the radial first integral <code>(dr/dλ)² = E² − (L²/r²)(1−2M/r)</code>, the radial acceleration <code>d²r/dλ² = (L²/r³)(1−3M/r)</code>, the angular equation <code>dφ/dλ = L/r²</code>, and the event horizon, photon sphere, and critical impact parameter at 2M, 3M, and 3√3 M — against a from-scratch finite-difference cross-check and a potential-maximization argument, and built the program's first regression suite (89 tests) covering the physics, input validation, plotting, output, and Help-file content.</li>
 <li>Fixed a tangential-launch misclassification: a photon launched exactly at the local kinematic bound for its starting radius (zero initial radial velocity) was not recognized as outward-moving on either side of the photon sphere, due to a negative-zero sign comparison. Fixed by testing the current-step velocity directly, and confirmed correct on both sides of the photon sphere and at the exact circular orbit.</li>
-<li>Event-located horizon and escape-radius crossings via linear interpolation within the final integration step, replacing a whole-step overshoot that had been contaminating the step-size convergence study (EXP-9); &Delta;&phi; and the final affine parameter now converge cleanly as the step size shrinks.</li>
-<li>Hardened the physics layer against extreme-but-finite inputs &mdash; very large or very small <code>GM_over_c2</code>/<code>r0</code>/<code>b</code>/<code>lambda_max</code>, and Python integers too large to convert to a float &mdash; so each is rejected with a documented, single-line <code>ValueError</code> instead of a raw <code>OverflowError</code> or <code>ZeroDivisionError</code>. A ratio-first rewrite of the core formulas (dividing by the radius before squaring or cubing it) additionally closed a case where an ordinary, uniformly rescaled trajectory at a very small but physically unremarkable scale failed with a premature division-by-zero.</li>
-<li>Tightened the local kinematic-bound check at a photon's starting radius to compare the impact parameter directly against a scale-stable bound, rather than gating acceptance on the size of a floating-point rounding residual &mdash; closing a band of spuriously accepted, physically forbidden impact-parameter values immediately above the true separatrix.</li>
+<li>Event-located horizon and escape-radius crossings via linear interpolation within the final integration step, replacing a whole-step overshoot that had been contaminating the step-size convergence study (EXP-9); Δφ and the final affine parameter now converge cleanly as the step size shrinks.</li>
+<li>Hardened the physics layer against extreme-but-finite inputs — very large or very small <code>GM_over_c2</code>/<code>r0</code>/<code>b</code>/<code>lambda_max</code>, and Python integers too large to convert to a float — so each is rejected with a documented, single-line <code>ValueError</code> instead of a raw <code>OverflowError</code> or <code>ZeroDivisionError</code>. A ratio-first rewrite of the core formulas (dividing by the radius before squaring or cubing it) additionally closed a case where an ordinary, uniformly rescaled trajectory at a very small but physically unremarkable scale failed with a premature division-by-zero.</li>
+<li>Tightened the local kinematic-bound check at a photon's starting radius to compare the impact parameter directly against a scale-stable bound, rather than gating acceptance on the size of a floating-point rounding residual — closing a band of spuriously accepted, physically forbidden impact-parameter values immediately above the true separatrix.</li>
 <li>Added a per-saved-run provenance sidecar and a losslessly precise "Reproduce this exact run with:" command, printed to the console and written beside every saved PNG, including the two rendering settings (<code>--dpi</code>, <code>--lw</code>) PhotonOrbit itself controls. Documentation throughout the program and Help file is scoped honestly: the command reproduces the exact physics inputs and PhotonOrbit's own rendering options, not a byte-identical image, since the ambient Matplotlib style and environment are not fixed or recorded.</li>
-<li>Replaced a check-then-write filename race with an atomic reservation (<code>os.O_CREAT|os.O_EXCL</code>) for saved PNGs, so two runs completed within the same wall-clock second &mdash; or two concurrent processes &mdash; can never silently overwrite one another's output. Verified with a dedicated multi-thread concurrency regression that exercises the reservation primitive directly.</li>
-<li>Corrected the Help file's explanation of gravitational light bending (it had stated the wrong direction of approach to the critical impact parameter for captured trajectories, and briefly contradicted itself) and added a clarification distinguishing the reported accumulated azimuth (&Delta;&phi;) from the conventional asymptotic light-deflection angle, which is undefined for a captured trajectory.</li>
-<li>Established and enforced a project policy keeping all development/review history out of the four student-facing program modules &mdash; they are read directly by students for the governing physics and program structure &mdash; with a permanent automated scan guarding against its reintroduction.</li>
+<li>Replaced a check-then-write filename race with an atomic reservation (<code>os.O_CREAT|os.O_EXCL</code>) for saved PNGs, so two runs completed within the same wall-clock second — or two concurrent processes — can never silently overwrite one another's output. Verified with a dedicated multi-thread concurrency regression that exercises the reservation primitive directly.</li>
+<li>Corrected the Help file's explanation of gravitational light bending (it had stated the wrong direction of approach to the critical impact parameter for captured trajectories, and briefly contradicted itself) and added a clarification distinguishing the reported accumulated azimuth (Δφ) from the conventional asymptotic light-deflection angle, which is undefined for a captured trajectory.</li>
+<li>Established and enforced a project policy keeping all development/review history out of the four student-facing program modules — they are read directly by students for the governing physics and program structure — with a permanent automated scan guarding against its reintroduction.</li>
 <li>Added a reproducible <code>BUILD_ID</code> computed from the four executable modules, independent of line endings, verified by importing the production hashing implementation itself (not a duplicated test-side algorithm) from freshly generated source trees, and kept synchronized with the Help file on every source change.</li>
 </ul>
 
+
 <h3>Test Suite Growth</h3>
+
 <p>A new 89-test regression suite was created at kickoff and expanded to 123 automated tests across four rounds of independent review. The suite defines the four core module filenames and uses <code>find_module_dir(start)</code> to locate the nearest directory containing all four, so the same test file works from the canonical <code>tests/</code> directory or when flattened beside the program modules; the flattened layout is exercised by a single isolated discovery smoke test rather than a second full run of the suite.</p>
-<p>The final suite verifies the governing equations against an independent finite-difference and potential-maximization derivation; capture, escape, radial-infall, and circular-orbit outcomes; tangential launches on both sides of the photon sphere; the local kinematic bound and its floating-point boundary behavior; scale invariance, including a uniformly tiny but representable scale; extreme and invalid finite inputs; step-size convergence of &Delta;&phi; and the final affine parameter; array and diagnostics consistency; plotting guardrails; output-file collision avoidance under both sequential and concurrent access; provenance-sidecar content and independent round-trip reproduction (including an exact-parsing status oracle immune to a CLI-option-name false positive); console-summary reproducibility; command-line error handling; Help-file structure, defaults, and scientific content; Python&nbsp;3.10 syntax compatibility (verified by AST parsing, not by running under a second interpreter); reproducible <code>BUILD_ID</code> computation, independently exercised from real line-ending-normalized source trees; and freedom of the four core modules from reviewer/audit vocabulary. All 123 tests pass under CPython 3.11 in this environment, including a run with <code>-W error::RuntimeWarning</code>, with zero failures, errors, or skips.</p>
+
+<p>The final suite verifies the governing equations against an independent finite-difference and potential-maximization derivation; capture, escape, radial-infall, and circular-orbit outcomes; tangential launches on both sides of the photon sphere; the local kinematic bound and its floating-point boundary behavior; scale invariance, including a uniformly tiny but representable scale; extreme and invalid finite inputs; step-size convergence of Δφ and the final affine parameter; array and diagnostics consistency; plotting guardrails; output-file collision avoidance under both sequential and concurrent access; provenance-sidecar content and independent round-trip reproduction (including an exact-parsing status oracle immune to a CLI-option-name false positive); console-summary reproducibility; command-line error handling; Help-file structure, defaults, and scientific content; Python 3.10 syntax compatibility (verified by AST parsing, not by running under a second interpreter); reproducible <code>BUILD_ID</code> computation, independently exercised from real line-ending-normalized source trees; and freedom of the four core modules from reviewer/audit vocabulary. All 123 tests pass under CPython 3.11 in this environment, including a run with <code>-W error::RuntimeWarning</code>, with zero failures, errors, or skips.</p>
+
 
 <h3>Known Limitations</h3>
+
 <ul>
 <li>Intended for education and conceptual exploration of Schwarzschild null geodesics rather than research-grade relativistic ray tracing.</li>
 <li>PhotonOrbit exposes a single calculation mode: integrating one photon (null-geodesic) trajectory in the equatorial plane per run. It has no multi-mode switch.</li>
-<li>An escaping trajectory is stopped at the practical surface <code>r&nbsp;=&nbsp;2&times;r0</code>, not integrated to literal spatial infinity.</li>
-<li>The reported closest-approach radius is the smallest <em>sampled</em> point along the integrated path, not an interpolated turning point, and can show a little run-to-run jitter as the step size changes even though &Delta;&phi; and the final affine parameter (which are event-interpolated) converge cleanly.</li>
-<li>Horizon and escape-radius crossings are located by linear (first-order) interpolation within the final integration step; the underlying state integration itself is fourth-order Runge&ndash;Kutta, so event-location accuracy converges more slowly than the trajectory does between events.</li>
-<li>The reported &Delta;&phi; is the accumulated Schwarzschild-coordinate azimuth over a run's finite integration interval, not the conventional asymptotic light-deflection angle; no such angle is defined for a trajectory that reaches the event horizon.</li>
+<li>An escaping trajectory is stopped at the practical surface <code>r = 2×r0</code>, not integrated to literal spatial infinity.</li>
+<li>The reported closest-approach radius is the smallest <em>sampled</em> point along the integrated path, not an interpolated turning point, and can show a little run-to-run jitter as the step size changes even though Δφ and the final affine parameter (which are event-interpolated) converge cleanly.</li>
+<li>Horizon and escape-radius crossings are located by linear (first-order) interpolation within the final integration step; the underlying state integration itself is fourth-order Runge–Kutta, so event-location accuracy converges more slowly than the trajectory does between events.</li>
+<li>The reported Δφ is the accumulated Schwarzschild-coordinate azimuth over a run's finite integration interval, not the conventional asymptotic light-deflection angle; no such angle is defined for a trajectory that reaches the event horizon.</li>
 <li>The provenance sidecar and the console's "Reproduce this exact run with:" command reproduce the exact physics inputs and PhotonOrbit's own two rendering options (<code>--dpi</code>, <code>--lw</code>); they do not fix or record Matplotlib's own defaults (fonts, colors, backend, version), so an independently regenerated PNG is not guaranteed to be byte-identical to the original.</li>
 <li>The local kinematic-bound check accepts an impact parameter within a few floating-point ulps of the true bound at a given starting radius, by design, to tolerate the small representational difference between two algebraically equivalent formulas used internally and in the Help file's own worked examples. See Known Minor Maintenance Items below.</li>
 <li><code>BUILD_ID</code> intentionally covers only the four executable modules (<code>physics_photon.py</code>, <code>driver_photon.py</code>, <code>main.py</code>, <code>plot_photon.py</code>); it does not change when the Help file or test suite changes.</li>
 <li>The Help file loads MathJax from a public CDN. Offline, its prose and unrendered TeX source remain available, but equations are not typeset.</li>
 </ul>
 
+
 <h3>Known Minor Maintenance Items</h3>
+
 <ul>
 <li>The local kinematic-bound check's few-ulp tolerance still accepts a small number of representable impact-parameter values strictly above the exact bound at a given starting radius (four such values at the documented <code>r0=3</code> circular-orbit case), each reported as the circular <code>lambda_max</code> outcome rather than rejected. The interval is a few parts in 10<sup>15</sup> of the bound itself and does not affect any documented worked example. A future pass could tighten this by comparing against the maximum of the two algebraically equivalent bound formulas already used in the code and the Help file, rather than adding a fixed tolerance band on top of one of them.</li>
-<li>Two recent Help-file documentation corrections &mdash; the rendering-reproducibility caveat and the &Delta;&phi;-versus-deflection-angle distinction &mdash; do not yet have their own dedicated regression assertions, beyond a related check on the plotting module's own docstring. A future pass could add narrow semantic checks (for example, confirming specific key phrases remain present in the relevant Help sections) so that a future edit cannot silently drop either clarification.</li>
-<li>The Help file's &Delta;&phi; discussion currently describes the event horizon, the escape radius, and the <code>lambda_max</code> affine-parameter cutoff together as the run's "stopping surface." The first two are geometric surfaces; <code>lambda_max</code> is a termination condition on the affine parameter, not a spatial or spacetime surface, and the wording could be tightened to distinguish them.</li>
+<li>Two recent Help-file documentation corrections — the rendering-reproducibility caveat and the Δφ-versus-deflection-angle distinction — do not yet have their own dedicated regression assertions, beyond a related check on the plotting module's own docstring. A future pass could add narrow semantic checks (for example, confirming specific key phrases remain present in the relevant Help sections) so that a future edit cannot silently drop either clarification.</li>
+<li>The Help file's Δφ discussion currently describes the event horizon, the escape radius, and the <code>lambda_max</code> affine-parameter cutoff together as the run's "stopping surface." The first two are geometric surfaces; <code>lambda_max</code> is a termination condition on the affine parameter, not a spatial or spacetime surface, and the wording could be tightened to distinguish them.</li>
 </ul>
 
+
 <h3>Version Identification</h3>
+
 <p>MODEL_VERSION: 1.4.0<br>BUILD_ID: 93ed2226486b</p>
+
 </body></html>
