@@ -2,7 +2,7 @@
 <h1>PhotonOrbit 1.8.0 Release Notes</h1>
 <p><b>Version:</b> 1.8.0<br><b>Build:</b> ee79fad5e925<br><b>Date:</b> 2026-11-29</p>
 <h2>Release Status</h2>
-<p>Audit51 approved the Kickoff5 candidate (Version 1.7.1, Build 9ed3b2286a5c). This candidate incorporates the figure and software fixes from that review. The new layout and figures are pending Audit52.</p>
+<p>Released on 2026-11-29. Claude and Grok both approved Version 1.8.0, Build ee79fad5e925, in Audit52. The final Guide now points from Beat 2 to the Beat 0 scattering example and describes the Beat 1 threshold for a ray arriving from infinity. Audit52 finding N1 required no re-audit. The approved Python code and figures are unchanged.</p>
 <h2>Open Bugs</h2>
 <p>The reported legend and label overlaps have been fixed in the regenerated examples. No change to the trajectory equations or integration was required.</p>
 <h2>Major Improvements in This Release</h2>
@@ -10,6 +10,7 @@
 <li>Moved the legend and run diagnostics below the trajectory and shortened the axis labels, so both first-run examples show the full path and entry point. Titles and saved filenames distinguish the near-critical examples using ten significant digits for <code>b</code>; provenance still stores the exact input.</li>
 <li>Corrected the overflow message for an extreme <code>r0</code> and wrote the sidecar's direction value without shell quotes.</li>
 <li>Allowed wide display equations in the Help to scroll within the page on narrow screens.</li>
+<li>Clarified the impact-parameter magnitude in Beat 0 and the near-critical outward example in Beat 4. Updated the turning-point and whirling exercises, the inward-launch exercise link, and the labels on the expandable notes.</li>
 <li>Added signed impact parameters. Positive <code>b</code> produces counterclockwise motion, negative <code>b</code> clockwise motion, and opposite signs mirror a trajectory without changing its radial outcome. Negative decimal and scientific-notation CLI values are accepted, recorded in provenance and retained by reproduction commands.</li>
 <li>Retained the Version 1.6.0 <code>--direction inward|outward</code> option. Direction chooses the initial radial-velocity root independently of the sign of <code>b</code>; a ray may turn naturally during integration.</li>
 <li>Changed console numerical diagnostics and the local-bound error value to Python round-trip float precision. Plot annotations remain compact. This exposes the small distinction between the sampled closest radius and the mathematical turning point for convergence exercises.</li>
