@@ -380,6 +380,7 @@ main { min-width: 0; }
 .no-wrap {
   white-space: nowrap;
 }
+details > summary { color: blue; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -503,8 +504,9 @@ bending through many radians before finally escaping or falling in.</li>
 <pre><code>python main.py --GM_over_c2 1.0 --r0 20.0 --b 6.0 --lambda_max 200.0 --d_lambda 0.01 --lw 1.5 --dpi 150</code></pre>
 
 <b>We observe the following:</b>
-<p>When an ingoing photon is launched outside the photon sphere ($r_0 > 3GM/c^2$) with an impact parameter exceeding the critical 
-threshold ($b > 3\sqrt{3}\,GM/c^2 \approx 5.19615$), it cannot fall into the event horizon. 
+<p>An ingoing photon launched outside the photon sphere with an allowed mpact-parameter magnitude above the critical value
+  (\(|b| > 3\sqrt{3}\,GM/c^2\)) cannot reach the event horizon.
+
 Instead, it reaches a periastron turning point where $dr/d\lambda = 0$ and escapes back to infinity.</p>
 
 <p>In this example run, the ray starts inward, turns outside the photon sphere and escapes.</p>
@@ -558,19 +560,20 @@ and angular momentum \(L\) along the geodesic. It is convenient to work with the
      \[
           b = \frac{L}{E}.
      \]
-Large or small \(|b|\) characterizes how “grazing” the trajectory is. Because both \(E\) and \(L\) 
- are conserved, \(b\) is conserved along the entire geodesic. Large \(|b|\) 
- corresponds to more strongly grazing motion, while sufficiently small \(|b|\) 
- can lead to capture.
+  Both \(E\) and \(L\) are conserved, so \(b\) is conserved along the
+  whole ray. For inward launches from the same radius outside the photon
+  sphere, sufficiently small \(|b|\) leads to capture. Among rays that
+  turn and escape, those with larger \(|b|\) turn farther from the hole.
+
  </p> 
  
- <p>PhotonOrbit uses the signed impact parameter \(b = L/E \). 
- Positive and negative values produce opposite senses of azimuthal motion; trajectories with the same \(|b|\) and 
+ <p>Positive and negative values of the impact parameter 
+ produce opposite senses of azimuthal motion; trajectories with the same \(|b|\) and 
  initial radial direction are mirror images.
  Compare \(|b|\)  with the critical impact parameter when predicting capture or escape.</p>
 
 <details>
-<summary style="color:blue">Toggle note</summary>
+<summary>Show: \(E\) and \(L\) in physical units</summary>
 \(E\) and \(L\) in these formulas are affine-normalized geodesic constants. With the definitions given, 
 they are dimensionless and a length, respectively; they are not literal joules and SI angular momentum. 
 In physical units the impact-parameter magnitude is 
@@ -635,7 +638,7 @@ choosing \(E=1\), so \(\lambda\) has the same length unit as \(r\).
 The option <code>d_lambda</code> sets the numerical step in this parameter.
 </p>
 
- <p><em>Experiments that go with this beat:</em> <a href="#exp1">EXP-1</a>, <a href="#exp2">EXP-2</a>, <a href="#exp8">EXP-8</a> 
+ <p><em>Experiments that go with this beat:</em> <a href="#exp1">EXP-1</a>, <a href="#exp8">EXP-8</a> 
  in <a href="#experiments">Suggested Experiments</a>.</p>
 
 
@@ -669,7 +672,8 @@ before demonstrating their physical applications.</p>
 <h3 id="first-integral">First Integral of the Radial Motion</h3>
 
 <details>
-<summary style="text-decoration:underline; color:blue;">Toggle derivation</summary>
+<summary>Show:
+derivation of the radial first integral</summary>
 
 <p>Begin with the Schwarzschild metric in the equatorial plane (\(\theta = \pi/2\), so \(d\theta = 0\) and \(\sin\theta = 1\)). 
 For light rays (null geodesics), the spacetime interval is 
@@ -767,7 +771,7 @@ becomes more negative, and the photon does not reach a turning point (\(dr/d\lam
 <p><b>2. First Integral Argument:</b> Exploring how the radial first integral also rules 
 out turning points in this inner region is left as an exercise (<a href="#exp5">EXP-5</a>).</p>
 
- <p><em>Experiments that go with this subsection:</em> <a href="#exp3">EXP-3</a>, <a href="#exp4">EXP-4</a>,
+ <p><em>Experiments that go with this subsection:</em> <a href="#exp2">EXP-2</a>, <a href="#exp3">EXP-3</a>, <a href="#exp4">EXP-4</a>,
  <a href="#exp5">EXP-5</a>, <a href="#exp12">EXP-12</a>
  in <a href="#experiments">Suggested Experiments</a>.</p>
 </section>
@@ -862,6 +866,9 @@ can escape, provided its impact parameter is below critical: $|b| \lt b_{\rm cri
   <pre><code># lambda_max is set to 20 due to limitations of finite-precision numerical integration
   python main.py --r0 2.5 --b 5.196152422706632 --d_lambda 0.001 --lambda_max 20 --direction outward</code></pre>
   This finite segment illustrates the approach to the photon sphere. The ideal critical ray continues approaching it asymptotically.
+  With a longer numerical run, small integration and rounding errors can
+  take the ray off the ideal critical path, for example by making it turn
+  back toward the horizon.
   </li>
   <li>\(b_{\rm crit} \lt |b| \le b_{\rm max}(r_0)\): the ray turns back below the photon sphere, or starts at its maximum radius in 
   the tangential limiting case, and is captured.
@@ -905,7 +912,7 @@ a cross-section of that cone; spherical symmetry supplies its other directions. 
 		</div>
 		
         <div class="exp-card" id="exp2"><div class="ec-num">EXP-2 · Introductory</div>
-		<h4>Between Horizon and Photon Sphere</h4>
+		<h4>Inward Launches from \(\boldsymbol{r_0 = 2.5}\)</h4>
 		<p>Run <code>python main.py --r0 2.5 --b 3</code>. Repeat with different values of the impact parameter between 0 and 5.590. 
 		
         At this starting radius, values above the local maximum \(b_{\rm max} = 2.5 \sqrt{5} \) are disallowed.		
@@ -943,7 +950,11 @@ a cross-section of that cone; spherical symmetry supplies its other directions. 
 		<h4>Closest Approach and the Radial First Integral</h4><p>Choose several escaping trajectories launched <em>inward</em> (i.e. the default <code>direction</code>) from \(r_0=20\), 
 		e.g. <code>python main.py --b 6.0</code>, so that closest approach is associated with a turning point. 
 		For each reported closest-approach radius \(r_{\min}\), test \(1=(1-2(GM/c^2)/r_{\min})b^2/r_{\min}^2\), using <code>GM_over_c2</code> for \(GM/c^2\). 
-		Compute the absolute residual between the two sides and see how it changes when <code>--d_lambda</code> is reduced.</p></div>
+		Compute the absolute residual between the two sides and see how it changes when <code>--d_lambda</code> is reduced.
+		Try both repeated halving and a step size that is not a halving, such as
+        <code>0.007</code> after <code>0.01</code>. Why can the residual stay
+        nearly unchanged, or even increase, as the step gets smaller?
+		</p></div>
         <div class="exp-card" id="exp8"><div class="ec-num">EXP-8 · Intermediate / Advanced</div><h4>Scale Invariance</h4>
         <p>First run <code>python main.py --GM_over_c2 1 --r0 20 --b 6 --lambda_max 200 --d_lambda 0.01</code>. 
 		Then multiply all five length-scale settings by two: 
@@ -962,7 +973,12 @@ a cross-section of that cone; spherical symmetry supplies its other directions. 
 
 		For a nearby escaping case, 
 		try <code>python main.py --r0 3.1 --b 5.20</code>.</p></div>
-        <div class="exp-card" id="exp10"><div class="ec-num">EXP-10 · Advanced</div><h4>Near-Critical Whirling</h4><p>With the default <code>r0=20</code>, try escaping values such as <code>python main.py --b 5.3</code>, then <code>--b 5.25</code>, <code>--b 5.22</code>, and <code>--b 5.205</code>. Record \(\Delta\phi\) and closest approach. Observe how the photon accumulates increasing azimuth near \(r=3\) as the threshold is approached.</p></div>
+        <div class="exp-card" id="exp10"><div class="ec-num">EXP-10 · Advanced</div><h4>Near-Critical Whirling</h4>
+		<p>With the default <code>r0=20</code>, try escaping values such as 
+		<code>python main.py --b 5.3</code>, then <code>--b 5.25</code>, <code>--b 5.22</code>, and <code>--b 5.205</code>. 
+		Record \(\Delta\phi\) and closest approach. Observe how the photon accumulates increasing azimuth 
+		near \(r=3\) as the threshold is approached. How much extra azimuth do you gain each time
+        you reduce the gap from the critical impact parameter by a factor of ten?</p></div>
         <div class="exp-card" id="exp11"><div class="ec-num">EXP-11 · Advanced</div>
 		<h4>Numerical Convergence Near the Photon Sphere</h4><p>Repeat one near-critical case, e.g. 
 		<code>b=5.205</code>, with <code>--d_lambda 0.04</code>, <code>0.02</code>, <code>0.01</code>, and <code>0.005</code> 
@@ -1027,7 +1043,10 @@ a cross-section of that cone; spherical symmetry supplies its other directions. 
 	  at a radius outside the photon sphere, which is pushed outward immediately. It is a practical stopping convention; 
 	  the program does not integrate the photon all the way to infinity. The recorded <code>lambda_final</code> and \(\Delta\phi\) are 
 	  interpolated to the exact <code>escape_radius</code> crossing (the same treatment already used at the event horizon), 
-	  not merely the first sample beyond it.</div>
+	  not merely the first sample beyond it. Since \(2r_0>4GM/c^2\), the ray is already outside the photon sphere
+      at the stopping radius; the radial acceleration equation shows that an
+      outward-moving ray there cannot turn back.
+      </div>
 </section>
 <section id="validity"><h2>Domain of Validity</h2><p>Educational equatorial Schwarzschild null geodesics only: no spin, plasma or multi-ray imaging. “Escaped” stops at finite <code>2r0</code>; <code>Δφ</code> is finite-interval Schwarzschild-coordinate azimuth, not the asymptotic deflection angle. The circular orbit is unstable. Event crossing uses linear interpolation even though the underlying step uses RK4. Closest approach is not interpolated. A few ulps above the computed local bound may be accepted as tangential by the floating-point tolerance; that does not add a physical solution. If an event is not reached by <code>lambda_max</code>, status records the cutoff rather than a third physical destination.</p></section>
 <section id="related">
