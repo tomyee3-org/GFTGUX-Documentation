@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StellarEvolutionTracks – Help File | GFTGUX Programs</title>
+  <title>StellarEvolutionTracks – Help File</title>
   <script>
     MathJax = {
       tex: {
@@ -47,9 +47,22 @@
     header h1 em { font-style: normal; color: #ffc9a0; }
     header .sub { margin-top: 6px; font-family: var(--sans); font-size: 0.88rem; color: #f0d0b8; line-height: 1.55; }
     header .sub a { color: #ffd8b8; text-decoration: none; border-bottom: 1px solid rgba(255,200,150,.4); }
-    nav { background: var(--surface); border-right: 1px solid var(--border); padding: 24px 0 40px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    nav { 
+		ackground: var(--surface); 
+		border-right: 1px solid var(--border); 
+		padding: 24px 0 40px; 
+		position: sticky; 
+		top: 0; height: 100vh; 
+		overflow-y: auto; }
     .nav-label { font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: .10em; text-transform: uppercase; color: var(--gold); padding: 14px 18px 4px; }
-    nav a { display: block; font-family: var(--sans); font-size: 13px; color: var(--muted); text-decoration: none; padding: 5px 18px 5px 22px; border-left: 3px solid transparent; }
+    nav a { 
+		display: block; 
+		font-family: var(--sans); 
+		font-size: 13px; 
+		color: var(--muted); 
+		text-decoration: none; 
+		padding: 1px 18px 1px 22px; 
+		border-left: 3px solid transparent; }
     nav a:hover { color: var(--accent); background: #fdf0e0; border-left-color: var(--gold); }
     main { padding: 38px 52px 60px; max-width: 900px; }
     h2 { font-size: 1.40rem; font-weight: normal; color: var(--accent); border-bottom: 2px solid var(--gold); padding-bottom: 6px; margin: 2.2rem 0 1.0rem; }
@@ -104,8 +117,8 @@ details > summary { color: blue; cursor: pointer; }
 <body>
 <div class="page-wrap">
 <header>
-  <div class="badge">Supplement · Gravity from the Ground Up</div>
-  <h1><em>StellarEvolutionTracks</em> — Time, Turn-off, Cooling, and a Maximum Mass</h1>
+  <div class="badge">Gravity from the Ground Up</div>
+  <h1><em>StellarEvolutionTracks</em> — Tracks, Isochrones, Cooling Curves, and Compact Remnants</h1>
   <div class="sub">
     Source Code:
     <a href="https://github.com/tomyee3-org/GFTGUX-Programs"
@@ -116,9 +129,9 @@ details > summary { color: blue; cursor: pointer; }
   </div>
 </header>
 <nav id="sidebar">
-  <div class="nav-label">Start here</div>
+  <div class="nav-label">Overview</div>
   <a href="#description">Description</a>
-  <a href="#setup">Before the first run</a>
+  <a href="#setup">Setup</a>
   <a href="#modes">The Four Modes</a>
   <a href="#beats">How to read this page</a>
   <div class="nav-label">Beats</div>
@@ -133,11 +146,17 @@ details > summary { color: blue; cursor: pointer; }
   <a href="#beat8">8 · An ideal neutron gas</a>
   <a href="#beat9">9 · How stiff must matter be?</a>
   <a href="#beat10">10 · Newton versus Einstein</a>
+  <a href="#experiments">Suggested Experiments</a> 
   <div class="nav-label">Reference</div>
 
   <a href="#parameters">Parameters</a>
+  <a href="#common-flags">&nbsp;&nbsp;&bull;&nbsp;Common Flags</a>
+  <a href="#star-flags">&nbsp;&nbsp;&bull;&nbsp;Star Flags</a>
+  <a href="#white-dwarf-flags">&nbsp;&nbsp;&bull;&nbsp;White Dwarf Flags</a>
+  <a href="#neutron-star-flags">&nbsp;&nbsp;&bull;&nbsp;Neutron Star Flags</a>
+  
   <a href="#output">Output</a>
-  <a href="#experiments">Suggested Experiments</a>
+
   <a href="#validity">Domain of Validity</a>
   <a href="#related">Related Programs</a>
   <a href="#license">License</a>
@@ -160,7 +179,7 @@ details > summary { color: blue; cursor: pointer; }
   </section>
 
   <section id="setup">
-    <h2>Before the first run</h2>
+    <h2>Setup</h2>
     <p>Unpack the program zip so you have a folder named <code>StellarEvolutionTracks</code> that contains <code>main.py</code>. Open a terminal in that folder. You need <strong>Python 3.10 or newer</strong> with NumPy and Matplotlib. If you do not already have that environment, follow the project-wide <a href="https://github.com/tomyee3-org/GFTGUX-Documentation" target="_blank"><em>GFTGUX Python Setup Guide</em></a>. Do not install packages into a system Python (PEP&nbsp;668). Then:</p>
 <pre>python main.py --version
 python main.py --mode tracks --mass 1.0 --no_postms</pre>
@@ -728,49 +747,8 @@ python main.py --mode nsmr --eos neutron --newtonian --rho_hi 1e21</pre>
     <p><em>Experiments that go with this beat:</em> EXP-13 and EXP-18 in <a href="#experiments">Suggested Experiments</a>.</p>
   </section>
 
-
-
-  <section id="parameters">
-    <h2>Parameters</h2>
-    <p>Run <code>python main.py --help</code> for the live list. Flags that do not apply to the selected mode do not change its physics; common flags (<code>--step_frac</code>, <code>--outdir</code>, <code>--csvdir</code>, <code>--no_plot</code>, <code>--dpi</code>, <code>--lw</code>, <code>--m_observed</code>) are still validated.</p>
-    <table class="param-table">
-      <thead><tr><th>Flag</th><th>Default</th><th>Meaning</th></tr></thead>
-      <tbody>
-        <tr><td class="pname">--mode</td><td class="pdefault">tracks</td><td>tracks, hr, wdcool, nsmr</td></tr>
-        <tr><td class="pname">--mass</td><td class="pdefault">1.0</td><td>Single-track mass in \(M_\odot\). Accepted 0.08–120; trustworthy about 0.35–15.</td></tr>
-        <tr><td class="pname">--masses</td><td class="pdefault">0.5,0.8,1.0,1.5,2.0,3.0,5.0,10.0</td><td>HR mass grid, at most 40 values.</td></tr>
-        <tr><td class="pname">--isochrones</td><td class="pdefault">none</td><td>Comma-separated ages in Gyr, at most 10.</td></tr>
-        <tr><td class="pname">--X, --Z</td><td class="pdefault">0.70, 0.02</td><td>Hydrogen and metal mass fractions; \(Y=1-X-Z\ge 0\).</td></tr>
-        <tr><td class="pname">--qc, --core_weight, --expansion, --core_efficiency</td><td class="pdefault">mass-dep., 0.36, 1.70, 0.75</td><td>The four closures of Beats 2–3.</td></tr>
-        <tr><td class="pname">--burning, --opacity</td><td class="pdefault">mass-dep., thomson</td><td>pp or cno; thomson or kramers. The automatic burning switch is a step at \(1.2\,M_\odot\), not a blend.</td></tr>
-        <tr><td class="pname">--homology, --no_postms</td><td class="pdefault">off, off</td><td>Pure homology ZAMS and radius; stop at TAMS.</td></tr>
-        <tr><td class="pname">--t_max, --x_end</td><td class="pdefault">15 Gyr, 1e-3</td><td>Main-sequence stop if still burning; terminal central hydrogen. <code>--t_max</code> never trims the giant branch.</td></tr>
-        <tr><td class="pname">--n_ms, --n_post</td><td class="pdefault">3000, 3000</td><td>Track timesteps.</td></tr>
-        <tr><td class="pname">--wd_mass</td><td class="pdefault">0.6</td><td>White-dwarf mass. Refused at or above \(0.999\,M_{\rm Ch}(\mu_e)\).</td></tr>
-        <tr><td class="pname">--mu_e, --A_ion</td><td class="pdefault">2.0, 14</td><td>Core nucleons per electron (structure only); mean ion mass number (heat capacity only).</td></tr>
-        <tr><td class="pname">--X_env, --Z_env</td><td class="pdefault">0.70, 0.0</td><td>Envelope composition. These, not the core, set the Mestel coefficient.</td></tr>
-        <tr><td class="pname">--Tc0, --Tc_end, --n_cool</td><td class="pdefault">3e7 K, 3e6 K, 4000</td><td>Cooling window. Starts after neutrino losses; ends where real white dwarfs crystallise.</td></tr>
-        <tr><td class="pname">--eos</td><td class="pdefault">polytrope</td><td>polytrope or neutron. Neither is a realistic nuclear EOS.</td></tr>
-        <tr><td class="pname">--gamma, --p_nuc</td><td class="pdefault">2.5, 0.04</td><td>Polytropic index in \((4/3,5]\); pressure at nuclear density over \(\rho c^{2}\).</td></tr>
-        <tr><td class="pname">--newtonian</td><td class="pdefault">off</td><td>Newtonian structure. Withholds redshift, Buchdahl, and any maximum-mass label.</td></tr>
-        <tr><td class="pname">--n_mr, --rho_lo, --rho_hi</td><td class="pdefault">40, 1e17, 5e19</td><td>Central-density grid in kg&nbsp;m\(^{-3}\). Raise <code>--rho_hi</code> on a TOV run that has not turned over.</td></tr>
-        <tr><td class="pname">--m_observed</td><td class="pdefault">2.01</td><td>Reference mass drawn on the first nsmr panel; 0 removes it.</td></tr>
-        <tr><td class="pname">--step_frac</td><td class="pdefault">0.01</td><td>Structure-step fraction for wdcool and nsmr.</td></tr>
-        <tr><td class="pname">--outdir, --csvdir, --no_plot</td><td class="pdefault">none, none, off</td><td>PNG + provenance sidecar; CSV tables; skip the figure (requires <code>--csvdir</code>).</td></tr>
-        <tr><td class="pname">--dpi, --lw</td><td class="pdefault">150, 1.6</td><td>PNG resolution and curve width.</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section id="output">
-    <h2>Output</h2>
-    <p>Every mode prints a summary and opens a Matplotlib window. A <em>notes on this run</em> block appears when the model has been pushed outside the range it can be trusted — an unfinished track, a mass outside the reliable band, a sequence with no turning point, an acausal equation of state. Read it.</p>
-    <p>With <code>--outdir</code> the same figure is saved as a timestamped PNG plus a same-stem <code>.provenance.txt</code>. With <code>--csvdir</code> the numerical table is written; the commented header records the version and the parameters the selected mode actually used. CSV output does not turn the figure off. <code>--no_plot --csvdir PATH</code> is the data-only combination.</p>
-    <p>On a track figure, phases are coloured separately and the remnant in the corner box is a label, not a point the curve reaches. If the star was still burning hydrogen at <code>--t_max</code>, the last symbol is an integration stop, never a TAMS. On an nsmr figure the horizon and Buchdahl lines, and any maximum-mass star, are drawn only for a TOV sequence that earned them.</p>
-  </section>
-
   <section id="experiments">
-    <h2>Experiments</h2>
+    <h2>Suggested Experiments</h2>
     <div>
       <div class="exp-card"><div class="ec-num">EXP-1 · First run</div>
         <h4>Read the Sun</h4>
@@ -804,6 +782,97 @@ python main.py --mode nsmr --eos neutron --newtonian --rho_hi 1e21</pre>
         <p>Compare <code>--eos neutron</code> with and without <code>--newtonian</code>. At what compactness does the TOV sequence turn over? What does the Newtonian sequence do instead when you raise <code>--rho_hi</code>? Why does pressure that gravitates produce a turning point at modest compactness?</p></div>
     </div>
   </section>
+
+
+  <section id="parameters">
+    <h2>Parameters</h2>
+    <p>Run <code>python main.py --help</code> for the live list. Flags that do not apply to the selected mode do not change its physics; common flags (<code>--step_frac</code>, <code>--outdir</code>, <code>--csvdir</code>, <code>--no_plot</code>, <code>--dpi</code>, <code>--lw</code>, <code>--m_observed</code>) are still validated.</p>
+	<h3 id="common-flags">Common Flags</h3>
+
+    <table class="param-table">
+      <thead><tr><th>Flag</th><th>Default</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="pname">--mode</td><td class="pdefault">tracks</td><td>tracks, hr, wdcool, nsmr</td></tr>
+        <tr><td class="pname">--mass</td><td class="pdefault">1.0</td><td>Single-track mass in \(M_\odot\). Accepted 0.08–120; trustworthy about 0.35–15.</td></tr>
+        <tr><td class="pname">--masses</td><td class="pdefault">0.5,0.8,1.0,1.5,2.0,3.0,5.0,10.0</td><td>HR mass grid, at most 40 values.</td></tr>
+        <tr><td class="pname">--isochrones</td><td class="pdefault">none</td><td>Comma-separated ages in Gyr, at most 10.</td></tr>
+        <tr><td class="pname">--X, --Z</td><td class="pdefault">0.70, 0.02</td><td>Hydrogen and metal mass fractions; \(Y=1-X-Z\ge 0\).</td></tr>
+        <tr><td class="pname">--qc, --core_weight, --expansion, --core_efficiency</td><td class="pdefault">mass-dep., 0.36, 1.70, 0.75</td><td>The four closures of Beats 2–3.</td></tr>
+        <tr><td class="pname">--burning, --opacity</td><td class="pdefault">mass-dep., thomson</td><td>pp or cno; thomson or kramers. The automatic burning switch is a step at \(1.2\,M_\odot\), not a blend.</td></tr>
+        <tr><td class="pname">--homology, --no_postms</td><td class="pdefault">off, off</td><td>Pure homology ZAMS and radius; stop at TAMS.</td></tr>
+        <tr><td class="pname">--t_max, --x_end</td><td class="pdefault">15 Gyr, 1e-3</td><td>Main-sequence stop if still burning; terminal central hydrogen. <code>--t_max</code> never trims the giant branch.</td></tr>
+        <tr><td class="pname">--n_ms, --n_post</td><td class="pdefault">3000, 3000</td><td>Track timesteps.</td></tr>
+        <tr><td class="pname">--wd_mass</td><td class="pdefault">0.6</td><td>White-dwarf mass. Refused at or above \(0.999\,M_{\rm Ch}(\mu_e)\).</td></tr>
+        <tr><td class="pname">--mu_e, --A_ion</td><td class="pdefault">2.0, 14</td><td>Core nucleons per electron (structure only); mean ion mass number (heat capacity only).</td></tr>
+        <tr><td class="pname">--X_env, --Z_env</td><td class="pdefault">0.70, 0.0</td><td>Envelope composition. These, not the core, set the Mestel coefficient.</td></tr>
+        <tr><td class="pname">--Tc0, --Tc_end, --n_cool</td><td class="pdefault">3e7 K, 3e6 K, 4000</td><td>Cooling window. Starts after neutrino losses; ends where real white dwarfs crystallise.</td></tr>
+        <tr><td class="pname">--eos</td><td class="pdefault">polytrope</td><td>polytrope or neutron. Neither is a realistic nuclear EOS.</td></tr>
+        <tr><td class="pname">--gamma, --p_nuc</td><td class="pdefault">2.5, 0.04</td><td>Polytropic index in \((4/3,5]\); pressure at nuclear density over \(\rho c^{2}\).</td></tr>
+        <tr><td class="pname">--newtonian</td><td class="pdefault">off</td><td>Newtonian structure. Withholds redshift, Buchdahl, and any maximum-mass label.</td></tr>
+        <tr><td class="pname">--n_mr, --rho_lo, --rho_hi</td><td class="pdefault">40, 1e17, 5e19</td><td>Central-density grid in kg&nbsp;m\(^{-3}\). Raise <code>--rho_hi</code> on a TOV run that has not turned over.</td></tr>
+        <tr><td class="pname">--m_observed</td><td class="pdefault">2.01</td><td>Reference mass drawn on the first nsmr panel; 0 removes it.</td></tr>
+        <tr><td class="pname">--step_frac</td><td class="pdefault">0.01</td><td>Structure-step fraction for wdcool and nsmr.</td></tr>
+        <tr><td class="pname">--outdir, --csvdir, --no_plot</td><td class="pdefault">none, none, off</td><td>PNG + provenance sidecar; CSV tables; skip the figure (requires <code>--csvdir</code>).</td></tr>
+        <tr><td class="pname">--dpi, --lw</td><td class="pdefault">150, 1.6</td><td>PNG resolution and curve width.</td></tr>
+      </tbody>
+    </table>
+	
+    <h3 id="star-flags">Star (modes <code>tracks</code>, <code>hr</code>)</h3>
+    <table class="param-table"><thead><tr><th>Parameter</th><th>Default</th><th>Units</th><th>Description</th></tr></thead><tbody>
+      <tr><td class="pname">--mass</td><td class="pdefault">1.0</td><td>\(M_\odot\)</td><td>Mass for a single track. <em>Accepted</em> from 0.08 to 120; <em>trustworthy</em> only from about 0.35 to 15, and the program warns outside that band. Below 0.35 solar masses stars are fully convective, which the fixed \(q_c\) cannot represent; above 15, mass loss and radiation pressure dominate. Running outside the band deliberately, to watch the approximations fail, is a legitimate experiment.</td></tr>
+      <tr><td class="pname">--masses</td><td class="pdefault">0.5,0.8,1.0,1.5,2.0,3.0,5.0,10.0</td><td>\(M_\odot\)</td><td>Comma-separated mass grid for <code>hr</code>; at most 40 distinct values.</td></tr>
+      <tr><td class="pname">--isochrones</td><td class="pdefault">None</td><td>Gyr</td><td>Comma-separated isochrone ages, for example <code>0.1,1,5,10</code>. At most 10 ages may be requested at once, and duplicates are refused.</td></tr>
+      <tr><td class="pname">--X</td><td class="pdefault">0.70</td><td>—</td><td>Hydrogen mass fraction.</td></tr>
+      <tr><td class="pname">--Z</td><td class="pdefault">0.02</td><td>—</td><td>Metal mass fraction; \(Y=1-X-Z\) must be non-negative.</td></tr>
+      <tr><td class="pname">--qc</td><td class="pdefault">mass dependent</td><td>—</td><td>Hydrogen reservoir as a fraction of the stellar mass.</td></tr>
+      <tr><td class="pname">--burning</td><td class="pdefault">mass dependent</td><td>—</td><td><code>pp</code> (\(\nu=4\)) or <code>cno</code> (\(\nu=16\)).</td></tr>
+      <tr><td class="pname">--opacity</td><td class="pdefault">thomson</td><td>—</td><td><code>thomson</code> (\(a=b=0\)) or <code>kramers</code> (\(a=1,b=-3.5\)).</td></tr>
+      <tr><td class="pname">--core_weight</td><td class="pdefault">0.36</td><td>—</td><td>Core weighting index \(w\), in \([0,1]\).</td></tr>
+      <tr><td class="pname">--expansion</td><td class="pdefault">1.70</td><td>—</td><td>Main-sequence radius <em>growth</em> factor \(R_{\rm TAMS}/R_{\rm ZAMS}\); at least 1, at most 10. Use 1.0 for no expansion at all.</td></tr>
+      <tr><td class="pname">--core_efficiency</td><td class="pdefault">0.75</td><td>—</td><td>Helium-core mass at TAMS as a fraction of \(q_cM\).</td></tr>
+      <tr><td class="pname">--homology</td><td class="pdefault">off</td><td>—</td><td>Use pure homology for the ZAMS and the radius response instead of the empirical fits.</td></tr>
+      <tr><td class="pname">--no_postms</td><td class="pdefault">off</td><td>—</td><td>Stop each track at the terminal-age main sequence.</td></tr>
+      <tr><td class="pname">--n_ms</td><td class="pdefault">3000</td><td>—</td><td>Main-sequence timesteps; at least 50.</td></tr>
+      <tr><td class="pname">--n_post</td><td class="pdefault">3000</td><td>—</td><td>Post-main-sequence steps.</td></tr>
+      <tr><td class="pname">--t_max</td><td class="pdefault">15.0</td><td>Gyr</td><td>Stop a track at this age if it is still burning hydrogen. It is a main-sequence rule only and never truncates the giant branch. A track stopped this way reports no main-sequence lifetime and no post-main-sequence phase; the summary prints the lifetime as a lower bound. With the defaults, the 0.5 and 0.8 solar-mass tracks in <code>hr</code> mode are stopped this way, since neither has left the main sequence after 15 Gyr.</td></tr>
+      <tr><td class="pname">--x_end</td><td class="pdefault">1e-3</td><td>—</td><td>Central hydrogen fraction that defines the terminal-age main sequence.</td></tr>
+    </tbody></table>
+
+    <h3 id="white-dwarf-flags">White dwarf (mode <code>wdcool</code>)</h3>
+    <table class="param-table"><thead><tr><th>Parameter</th><th>Default</th><th>Units</th><th>Description</th></tr></thead><tbody>
+      <tr><td class="pname">--wd_mass</td><td class="pdefault">0.6</td><td>\(M_\odot\)</td><td>White-dwarf mass. Formally rejected outright at or above \(0.999\,M_{\rm Ch}(\mu_e)\); in practice the bisection search that finds the matching central density can also fail, with a clear error naming the reachable direction, for a mass extremely close to that limit or extremely far below it, if the default search bracket is not widened enough by <code>--max_bracket_expansions</code>-style widening (built in, not a CLI option). The 0.2&ndash;1.2 \(M_\odot\) range used throughout the exercises is comfortably inside where this always succeeds.</td></tr>
+      <tr><td class="pname">--mu_e</td><td class="pdefault">2.0</td><td>—</td><td>Mean molecular weight per electron of the degenerate core: the mass per electron in atomic mass units, which is roughly the number of <em>nucleons per electron</em>. It is 1 for pure hydrogen, 2 for helium, carbon and oxygen, about 2.15 for iron. (The electrons per nucleon is the reciprocal, about 0.5 for helium, carbon and oxygen.) Must lie between 1 and 3. It sets the structure only and does not enter the cooling law, whose \(\mu_e\) is the envelope's, \(2/(1+X_{\rm env})\) (Beat 7).</td></tr>
+      <tr><td class="pname">--A_ion</td><td class="pdefault">14.0</td><td>—</td><td>Mean ion mass number setting the heat capacity; 14 for a carbon–oxygen mixture, 12 for carbon, 16 for oxygen, 4 for helium. It has no effect on the structure, which is controlled by \(\mu_e\).</td></tr>
+      <tr><td class="pname">--X_env</td><td class="pdefault">0.70</td><td>—</td><td>Hydrogen fraction of the radiative envelope. It sets the opacity and the envelope's own \(\mu\) and \(\mu_e=2/(1+X)\), all three of which enter the Mestel coefficient (Beat 7).</td></tr>
+      <tr><td class="pname">--Z_env</td><td class="pdefault">0.0</td><td>—</td><td>Metal fraction of the envelope. Gravitational settling removes heavy elements from a white dwarf's outer layers on a short timescale, so a freshly settled envelope is close to metal free (real white dwarfs can still show detectable metals from ongoing accretion); the default reflects the settled case, where free-free absorption dominates. The cooling age is extremely sensitive to this number: the envelope composition, not the core composition, sets the Mestel coefficient (through the opacity and the envelope's own molecular weights), and the coefficient and the ionic heat content (<code>--A_ion</code>) together set the clock.</td></tr>
+      <tr><td class="pname">--Tc0</td><td class="pdefault">3e7</td><td>K</td><td>Core temperature at which the cooling track starts.</td></tr>
+      <tr><td class="pname">--Tc_end</td><td class="pdefault">3e6</td><td>K</td><td>Core temperature at which it stops; must be below <code>--Tc0</code>, and at least 100 K (a smaller value would overflow the analytic cooling-age formula).</td></tr>
+      <tr><td class="pname">--n_cool</td><td class="pdefault">4000</td><td>—</td><td>Cooling integration steps.</td></tr>
+    </tbody></table>
+
+    <h3 id="neutron-star-flags">Neutron star (mode <code>nsmr</code>)</h3>
+    <table class="param-table"><thead><tr><th>Parameter</th><th>Default</th><th>Units</th><th>Description</th></tr></thead><tbody>
+      <tr><td class="pname">--eos</td><td class="pdefault">polytrope</td><td>—</td><td><code>polytrope</code> for a toy stiff polytrope normalised at nuclear saturation density, or <code>neutron</code> for the ideal degenerate neutron gas. Neither is a realistic nuclear equation of state; the first is a tunable illustration, the second a historical benchmark that is known to fail.</td></tr>
+      <tr><td class="pname">--gamma</td><td class="pdefault">2.5</td><td>—</td><td>Polytropic index \(\Gamma\), in \((4/3,5]\). A smaller index has no stable star (\(\Gamma\le4/3\)) or no finite radius (\(\Gamma\le6/5\)) and is refused; near the lower index limit radii can depend on the surface cutoff; the sequence reports a two-decade radius check at its largest sampled mass and warns when it changes by at least 0.05 per cent.</td></tr>
+      <tr><td class="pname">--p_nuc</td><td class="pdefault">0.04</td><td>—</td><td>Pressure at nuclear saturation density divided by \(\rho_{\rm nuc}c^2\), with \(0&lt;p_{\rm nuc}\le1\). Larger is stiffer.</td></tr>
+      <tr><td class="pname">--newtonian</td><td class="pdefault">off</td><td>—</td><td>Integrate Newtonian hydrostatic equilibrium instead of the TOV equations. The redshift and the Buchdahl bound, which are results of general relativity, are then withheld from the summary, the plot and the CSV file; the turning-point test is not applied, so the stability of a Newtonian sequence is not classified and its CSV rows are marked <em>not classified</em>; and \(GM/Rc^2\) is reported instead as a diagnostic showing where the Newtonian description has broken down.</td></tr>
+      <tr><td class="pname">--n_mr</td><td class="pdefault">40</td><td>—</td><td>Number of stellar models along the sequence.</td></tr>
+      <tr><td class="pname">--rho_lo</td><td class="pdefault">1e17</td><td>kg m\(^{-3}\)</td><td>Lowest central density.</td></tr>
+      <tr><td class="pname">--rho_hi</td><td class="pdefault">5e19</td><td>kg m\(^{-3}\)</td><td>Highest central density; for a TOV run, raise it if the summary warns that the mass is still rising. The program reports no turning point for a Newtonian run, so raising it there only pushes the models further inside their own horizons.</td></tr>
+      <tr><td class="pname">--m_observed</td><td class="pdefault">2.01</td><td>\(M_\odot\)</td><td>An observational reference mass drawn on the first panel; 0 removes it, and negative values are refused. Read it as a round \(\sim2\,M_\odot\) benchmark rather than a sharp bound: the most precisely measured high-mass pulsar, PSR J0740+6620, is \(2.08\pm0.07\,M_\odot\) (Fonseca et al. 2021), and less precise measurements of other systems run higher still.</td></tr>
+      <tr><td class="pname">--step_frac</td><td class="pdefault">0.01</td><td>—</td><td>Fractional step size for the structure integrations, in \((10^{-5},0.1]\). Applies to <code>wdcool</code> as well.</td></tr>
+    </tbody></table>
+	
+	
+  </section>
+
+  <section id="output">
+    <h2>Output</h2>
+    <p>Every mode prints a summary and opens a Matplotlib window. A <em>notes on this run</em> block appears when the model has been pushed outside the range it can be trusted — an unfinished track, a mass outside the reliable band, a sequence with no turning point, an acausal equation of state. Read it.</p>
+    <p>With <code>--outdir</code> the same figure is saved as a timestamped PNG plus a same-stem <code>.provenance.txt</code>. With <code>--csvdir</code> the numerical table is written; the commented header records the version and the parameters the selected mode actually used. CSV output does not turn the figure off. <code>--no_plot --csvdir PATH</code> is the data-only combination.</p>
+    <p>On a track figure, phases are coloured separately and the remnant in the corner box is a label, not a point the curve reaches. If the star was still burning hydrogen at <code>--t_max</code>, the last symbol is an integration stop, never a TAMS. On an nsmr figure the horizon and Buchdahl lines, and any maximum-mass star, are drawn only for a TOV sequence that earned them.</p>
+  </section>
+
 
   <section id="validity">
     <h2>Domain of Validity</h2>
