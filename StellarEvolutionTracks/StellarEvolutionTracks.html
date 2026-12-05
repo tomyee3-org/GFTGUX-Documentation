@@ -190,7 +190,9 @@ python main.py --mode tracks --mass 1.0 --no_postms</pre>
   <section id="modes">
     <h2>The Four Modes</h2>
     <table class="mode-table"><thead><tr><th>Mode</th><th>Beats</th><th>What it computes</th><th>Core numerical content</th></tr></thead><tbody>
-      <tr><td class="mname">tracks</td><td>0–3, 5</td><td>Evolution of one star from the ZAMS through the main sequence, the subgiant branch or Hertzsprung gap, and the red-giant branch to helium ignition, where the integration stops. Reports a schematic remnant classification.</td><td>RK4 on the nuclear-burning equation \(dX_c/dt\), then RK4 on the shell-burning equation \(dM_c/dt\).</td></tr>
+      <tr><td class="mname">tracks</td><td>0–3, 5</td><td>Evolution of one star from the ZAMS (zero-age main sequence) through the main sequence, 
+	  the subgiant branch or Hertzsprung gap, and the red-giant branch to helium ignition, where the integration stops. 
+	  Reports a schematic remnant classification.</td><td>RK4 on the nuclear-burning equation \(dX_c/dt\), then RK4 on the shell-burning equation \(dM_c/dt\).</td></tr>
       <tr><td class="mname">hr</td><td>1, 4</td><td>The same track computed for a grid of masses, drawn as an HR diagram, with optional isochrones interpolated across the tracks.</td><td>As above, repeated; isochrones by linear interpolation in age along each track.</td></tr>
       <tr><td class="mname">wdcool</td><td>6, 7</td><td>White-dwarf structure from the zero-temperature degenerate-electron equation of state in Newtonian hydrostatic equilibrium, then a classical Mestel cooling history in luminosity and effective temperature.</td><td>RK4 on the hydrostatic structure equations in radius; bisection on central density to hit the requested mass; RK4 on the cooling equation \(dT_c/dt\).</td></tr>
       <tr><td class="mname">nsmr</td><td>8–10</td><td>A sequence of neutron-star models spanning a range of central densities, giving the mass–radius relation, the maximum mass, compactness and surface redshift. With <code>--newtonian</code> the general-relativistic quantities are withheld, because they are not results of that calculation.</td><td>RK4 on the TOV equations (or, optionally, on the Newtonian equations) for each central density.</td></tr>
@@ -335,36 +337,60 @@ python main.py --mode tracks --mass 1.0 --no_postms --qc 0.10
 python main.py --mode tracks --mass 1.0 --no_postms --qc 0.20
 python main.py --mode tracks --mass 1.0 --no_postms --expansion 1.0
 python main.py --mode tracks --mass 1.0 --no_postms --homology</pre>
-    <p>Each time, read the <code>TAMS</code> and <code>MS lifetime</code> lines and look at the upper-right and lower-left panels. One run will have neither: a track still on the main sequence at the 15 Gyr stop prints <code>Integration stopped</code> and <code>MS lifetime : not reached; t_MS &gt; 15 Gyr</code> instead.</p>
-    <p>Three tasks, in order. <code>--core_weight</code> decides how much the rising molecular weight of the core counts toward the luminosity. At 0 the luminosity never rises from its zero-age value of 0.72 and the track is still on the main sequence when it reaches the 15 Gyr stop, which is the run without a <code>TAMS</code> line; at 1 the Sun ends its main sequence at 16 solar luminosities after 5.5 Gyr; the default 0.36 gives 2.2 solar luminosities after 9.73 Gyr. <code>--qc</code> is the fraction of the star that ever burns. It changes the lifetime, 6.49 Gyr at 0.10 and 12.97 Gyr at 0.20 against 9.73 Gyr at the default 0.15, without touching the luminosity at the end of the main sequence. <code>--expansion</code> is how much the radius grows. At 1.0, and equally with <code>--homology</code>, the radius stays at 0.89 solar radii and the effective temperature at the end of the main sequence is 7450 K instead of 5716 K.</p>
+    <p>Each time, read the <code>TAMS</code> (terminal-age main sequence) and <code>MS lifetime</code> lines and look at the upper-right and lower-left panels. 
+	One run has no TAMS line: a track still on the main sequence at the 15 Gyr stop prints 
+	<code>Integration stopped</code> and <code>MS lifetime : not reached; t_MS &gt; 15 Gyr</code> instead. The lifetime line represents a lower bound.</p> 
+    <p>Three tasks, in order. <code>--core_weight</code> decides how much the rising molecular weight of the core counts toward the luminosity. 
+	At 0 the luminosity never rises from its zero-age value of 0.72 and the track is still on the main sequence when it reaches the 15 Gyr stop, 
+	which is the run without a <code>TAMS</code> line; at 1 the Sun ends its main sequence at 16 solar luminosities 
+	after 5.5 Gyr; the default 0.36 gives 2.2 solar luminosities after 9.73 Gyr. 
+	<code>--qc</code> is the modeled mass fraction of the star that supplies fuel through the core. 
+	It changes the lifetime, 6.49 Gyr at 0.10 and 12.97 Gyr at 0.20 against 9.73 Gyr at the default 0.15, 
+	without touching the luminosity at the end of the main sequence. <code>--expansion</code> is how much the radius grows. 
+	Because luminosity and effective temperature are related by \(L=4\pi R^2\sigma T_{\rm eff}^4\), suppressing the expansion forces the star to remain hotter.
+	At 1.0, 
+	and equally with <code>--homology</code>, the radius stays at 0.89 solar radii and the effective temperature at the end of 
+	the main sequence is 7450 K instead of 5716&nbsp;K.</p>
     <p>The equation integrated in those runs shows where the model parameters enter:</p>
     <div class="eq-block"><div class="eq-label">Nuclear-burning equation <span class="tag tag-ode">ODE</span></div>
       \[\frac{dX_c}{dt}=-\frac{L(t)}{0.007\,c^2\,q_c M},\qquad
         L(t)=L_{\rm ZAMS}\left(\frac{\mu_{\rm eff}(t)}{\mu_{\rm eff}(0)}\right)^{4-b+(b+3a)p}.\]
     </div>
-
-	<details>
-	<summary>Where does the nuclear-burning equation come from?</summary>
-	The equation is simply fuel divided by burn rate. Converting four hydrogen nuclei into one helium nucleus releases about 0.7 per cent of the original rest-mass energy, so each kilogram of hydrogen burned produces \(0.007c^2\) joules. A reservoir containing a hydrogen mass fraction \(X_c\) in a burning region of mass \(q_cM\) therefore contains \(0.007c^2X_cq_cM\) joules of usable fuel. Since luminosity is energy released per unit time, hydrogen must be consumed at a rate \(L/(0.007c^2)\). Dividing by the reservoir mass gives the rate at which the central hydrogen fraction falls. The equation would be linear if \(L\) were constant, but the luminosity rises as the molecular weight changes, making the evolution nonlinear.	
-	</details><br>
+	<p>
+	Converting four hydrogen nuclei into one helium nucleus releases about 0.7 per cent of the original rest-mass energy, 
+	so each kilogram of hydrogen burned produces \(0.007c^2\) joules. 
+	A reservoir containing a hydrogen mass fraction \(X_c\) in a burning region of mass \(q_cM\) 
+	therefore contains \(0.007c^2X_cq_cM\) joules of usable fuel. 
+	Since luminosity is energy released per unit time, hydrogen is consumed at a rate \(L/(0.007c^2)\) kilograms of hydrogen per second. 
+    Dividing by the reservoir mass, \(q_c M\), and taking the negative of this value gives the rate at which the central hydrogen fraction falls,
+	\( dX_c/dt.\) 
+	</p>	
 	
-    <p>Converting hydrogen to helium releases \(0.007c^2=6.29\times10^{14}\,\mathrm{J\,kg^{-1}}\), so the fuel supply is \(0.007c^2X_0q_cM\) and the burn rate is \(L/0.007c^2\). Because \(L\) itself depends on \(X_c\), the equation is nonlinear and is integrated with fourth-order Runge–Kutta. The final step is interpolated so that the track ends exactly at the requested terminal abundance <code>--x_end</code>.</p>
-    <p>A one-zone model cannot represent a star that has a helium-rich core inside an unchanged envelope. Three parameters close that gap. Each has a clear physical meaning, each is adjustable, and each is calibrated against standard solar models rather than tuned to make a plot look nice. Understanding what they stand in for is more instructive than any single number they produce.</p>
+	The equation would be linear if \(L\) were constant, but \(L\) itself depends on \(X_c\). The equation is therefore nonlinear 
+	and is integrated with fourth-order Runge–Kutta. 
+	The final step is interpolated so that the track ends exactly at the requested terminal abundance <code>--x_end</code>.</p>
+
+    <p>A one-zone model cannot represent a star that has a helium-rich core inside an unchanged envelope. 
+	Three adopted/calibrated teaching parameters close that gap. 
+	Each has a clear physical meaning, each is adjustable, and each is calibrated against standard solar models rather than tuned to make a plot look nice. 
+	Understanding what they stand in for is more instructive than any single number they produce.</p>
     <h4>Core weighting index \(w\) <span class="tag tag-cal">CLOSURE</span></h4>
     <div class="eq-block"><div class="eq-label">Core-weighted mean molecular weight <span class="tag tag-cal">CLOSURE</span></div>\[\mu_{\rm eff}=\mu_{\rm env}^{\,1-w}\,\mu_{\rm core}^{\,w}.\]</div>
 
-	<details>
-	<summary>Why is a core-weighting parameter needed?</summary>
-	The homology relation \(L\propto\mu^4\) assumes that the entire star has a single composition. 
+	
+	
+	<p>The homology relation \(L\propto\mu^4\) assumes that the entire star has a single composition. 
 	Real stars do not. As hydrogen is consumed, a helium-rich core develops while the envelope remains almost unchanged. 
 	The luminosity is generated in the core, where the molecular weight is highest, 
-	but the rest of the star still influences the structure. 
-	Using the core value of \(\mu\) alone overestimates the brightening, while using a global average underestimates it. 
-	The weighting index \(w\) provides a simple interpolation between those extremes, 
+	but the rest of the star still influences the structure. 	
+	The weighting index \(w\) provides a simple interpolated molecular weight 
 	allowing a one-zone model to mimic the effect of a chemically stratified star.
-	</details><br>
+	The default \(w=0.36\) is calibrated jointly with \(q_c\) so that the Sun's track passes close to \(L=L_\odot\) 
+	at an age of 4.57 Gyr — the model gives 0.97 — and reaches \(L=2.2\,L_\odot\) at the end of the main sequence.</p>	
+	
 
-    <p>The homology relation \(L\propto\mu^4\) was derived for a chemically homogeneous star. Using the core value alone grossly overpredicts the brightening; using a mass-weighted mean underpredicts it, because the luminosity is generated where \(\mu\) is highest. The index \(w\) interpolates. The default \(w=0.36\) is calibrated jointly with \(q_c\) so that the Sun's track passes close to \(L=L_\odot\) at an age of 4.57 Gyr — the model gives 0.97 — and reaches \(L=2.2\,L_\odot\) at the end of the main sequence.</p>
+
+
     <h4>Hydrogen reservoir fraction \(q_c\) <span class="tag tag-cal">CLOSURE</span></h4>
     <p>Only the innermost part of a star ever burns. The default is \(q_c=0.15\) below 1.2 solar masses, rising as \(0.15(M/1.2M_\odot)^{0.22}\) above it because convective cores grow with mass, capped at 0.32. This choice puts the solar main-sequence lifetime at 9.73 Gyr. Be careful with it below about 0.35 solar masses: such stars are fully convective and can burn a much larger fraction of their hydrogen than a fixed \(q_c\) allows, so the model understates their lifetimes badly. The program prints a warning there.</p>
 
@@ -389,10 +415,14 @@ python main.py --mode tracks --mass 1.0 --no_postms --homology</pre>
 	internal stratification and causes the star to expand. For a solar-type star the expansion is substantial, 
 	yet the simplest homology solution predicts little or none. A one-zone model has no way to follow the changing internal profile directly, 
 	so the radius growth is supplied through the empirical factor \(f_{\rm exp}\), 
-	chosen to reproduce the main-sequence expansion seen in detailed stellar-evolution calculations.
+	chosen to reproduce the main-sequence expansion seen in detailed stellar-evolution calculations. 
 	</details><br>
 
-    <p>Here homology fails outright. For the pp chain with electron scattering the homology exponent is \(p=(\nu-4+b)/D=0\) exactly: homology predicts that a solar-type star does not expand at all on the main sequence. Detailed models show it grows by about 70 per cent, because the developing molecular-weight gradient is not homologous. The default \(f_{\rm exp}=1.7\) reproduces that growth. Setting <code>--homology</code> discards this law and uses the homology exponent instead, so the failure can be seen directly.</p>
+    <p>Here homology fails outright. For the pp chain with electron scattering the homology exponent is \(p=(\nu-4+b)/D=0\) exactly: 
+	homology predicts that a solar-type star does not expand at all on the main sequence. Detailed models show it grows by about 70 per cent, 
+	because the developing molecular-weight gradient is not homologous. The default \(f_{\rm exp}=1.7\) reproduces that growth. 
+	\(f_{\rm exp}\) is the limiting radius factor at \(s=1\); the default TAMS stops just short of \(s=1\). 
+	Setting <code>--homology</code> discards this law and uses the homology exponent instead, so the failure can be seen directly.</p>
 
     <p><em>Experiments that go with this beat:</em> <a href="#exp6">EXP-6</a> in <a href="#experiments">Suggested Experiments</a>.</p>
   </section>
@@ -837,7 +867,13 @@ python main.py --mode nsmr --eos neutron --newtonian --rho_hi 1e21</pre>
         <p>Run <code>--mode nsmr --eos neutron</code>, then <code>--mode nsmr</code>. Record both maximum masses. Oppenheimer and Volkoff made no arithmetical error. What assumption is wrong, and in what sense is the polytrope still not a neutron star?</p></div>
       <div class="exp-card" id="exp6"><div class="ec-num">EXP-6 · Intermediate</div>
         <h4>Three closures, three effects</h4>
-        <p>From Beat 2’s four commands, assign each knob to the quantity it moves: terminal luminosity, lifetime, or terminal effective temperature. Then set <code>--homology</code> and say which closure homology refuses to provide.</p></div>
+        <p>
+		Use the first command in Beat 2 as the baseline. Then change one closure at a time: (1) Compare the baseline with <code>--core_weight 1</code>. 
+		How do the luminosity history and the main-sequence lifetime change? (2) Compare the baseline with <code>--qc 0.20</code>. 
+		What changes, and what stays nearly the same? (3) Compare the baseline with <code>--expansion 1.0</code>. The luminosity history is nearly unchanged. Using 
+		\(L=4\pi R^2\sigma T_{\rm eff}^4\), explain why the terminal effective temperature changes.
+		(4) Finally run <code>--homology</code>. Which closure does homology fail to provide, and which of the three modified runs does it most closely resemble?
+		</p></div>
       <div class="exp-card" id="exp7"><div class="ec-num">EXP-7 · Intermediate</div>
         <h4>The Mestel slope</h4>
         <p>Write a default cooling run to CSV. On log–log axes, fit \(\log L\) against \(\log t\) over the last decade in time, then over the whole curve. Which fit is close to \(-7/5\), and what is the star doing in the flat early part?</p></div>
