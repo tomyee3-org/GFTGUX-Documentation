@@ -293,6 +293,24 @@ python main.py --mode tracks --mass 10 --no_postms</pre>
 	
 	<p>The above is a derivation for ideal-gas, homologous, radiative models at fixed coefficients, not a derivation of a detailed star.
     For electron scattering (\(a=b=0\)) this collapses to the famous \(L\propto\mu^4M^3\), independent of the burning law. For Kramers opacity (\(a=1,\ b=-3.5\)) with the pp chain (\(\nu=4\)) it gives \(L\propto\mu^{7.77}M^{5.46}\). The program prints whichever set applies.</p>
+
+	<details>
+	<summary>What is Kramers opacity?</summary>
+	<p>Kramers opacity (or Kramers' opacity law) describes how the opacity of an ionized gas depends on its 
+	density and temperature when absorption is dominated by bound-free and free-free processes. It has the form
+	\[\kappa=\kappa_0\rho T^{-7/2},\]
+	where \(\rho\) is the density, \(T\) is the temperature, and \(\kappa_0\) contains the composition 
+	dependence and other factors in the opacity model. Thus denser material is more opaque, 
+	while hotter material is less opaque according to this approximation.</p>
+	<p><strong>Bound-free absorption</strong>, or <strong>photoionization</strong>, occurs when an atom or ion absorbs a photon with enough energy 
+	to remove a bound electron. <strong>Free-free absorption</strong>, or <strong>inverse bremsstrahlung</strong>, occurs when a free electron 
+	absorbs a photon while interacting with an ion; the electron remains free before and after the interaction. 
+	Both processes give the same \(\rho T^{-7/2}\) 
+	dependence in the Kramers approximation, although their coefficients and composition dependence differ.
+
+	</details><br>
+
+
 	<p>
 	For the default run that printed line reads <code>L ~ mu^4.000 M^3.000</code>. 
 	Switch to Kramers opacity and it reads<code>L ~ mu^7.769 M^5.462</code>, 
@@ -301,6 +319,7 @@ python main.py --mode tracks --mass 10 --no_postms</pre>
 	so the model star brightens more rapidly: it reaches \(6.3\,L_\odot\) 
 	at the end of the main sequence instead of \(2.2\,L_\odot\), and the model lifetime falls from 9.73 to 6.98 Gyr.
 	</p>
+	
 	
 	
 <pre>python main.py --mode tracks --mass 1.0 --no_postms --opacity kramers</pre>
@@ -719,9 +738,10 @@ python main.py --mode wdcool --wd_mass 0.6 --A_ion 4 --outdir ./figures --csvdir
 
 
     <div class="eq-block"><div class="eq-label">Ion heat content <span class="tag tag-der">DERIVED</span></div>
-      \[U=\frac{3}{2}\frac{k}{A m_u}MT_c.\]
+      \[U=\frac{3}{2}\frac{k}{A_{\rm ion} m_u}MT_c.\]
     </div>
-
+ 
+    <p>\(A_{\rm ion}\) is the mean ion mass number supplied by <code>--A_ion</code>.</p>
 
 	<details>
 	<summary>Where does the ion heat content come from?</summary>
@@ -739,10 +759,15 @@ python main.py --mode wdcool --wd_mass 0.6 --A_ion 4 --outdir ./figures --csvdir
 	<details>
 	<summary>Why does the luminosity scale as \(T_c^{7/2}\)?</summary>
 	The luminosity is controlled by how rapidly heat leaks from the isothermal degenerate core through the 
-	thin non-degenerate envelope. Using Kramers opacity in the envelope and matching the envelope to 
-	the degenerate core gives the scaling \(L\propto MT_c^{7/2}\). The exact coefficient depends on 
-	the envelope composition, but the important result is that even a modest decrease in 
-	the core temperature produces a large decrease in luminosity.
+	thin non-degenerate envelope. Combining radiative transport, hydrostatic equilibrium, the ideal-gas law, 
+	and Kramers opacity gives the envelope relation 
+	\[P\propto T^{17/4}.\]
+	Matching this envelope to the degenerate core then gives
+	\[L\propto MT_c^{7/2}.\]
+	Thus the Mestel luminosity law is
+	\[L=CMT_c^{7/2},\]
+	where \(C\) contains the envelope opacity and composition dependence. 
+	The detailed expression for \(C\) is given in the following disclosure.
 	</details>
 
     <div class="eq-block"><div class="eq-label">Cooling equation <span class="tag tag-ode">ODE</span></div>
@@ -757,21 +782,78 @@ python main.py --mode wdcool --wd_mass 0.6 --A_ion 4 --outdir ./figures --csvdir
 	falls. The hotter the white dwarf, the faster it cools.
 	</details><br>
 
-    <p>The coefficient \(C\) is not fitted to anything; it is derived within the analytic Mestel–Kramers model, whose opacity law carries its own Gaunt-factor and composition approximations. Matching a Kramers-opacity envelope with a zero surface boundary condition, \(P=\sqrt{2K'/8.5}\;T^{4.25}\) with \(K'=16\pi acGMk/(3\kappa_0\mu_{\rm env} m_u L)\), onto the isothermal core at the layer where the electrons become degenerate, that is where \(K_1(\rho/\mu_{e,{\rm env}})^{5/3}=\rho kT_c/(\mu_{\rm env} m_u)\), eliminates the transition density and leaves</p>
-    <div class="eq-block"><div class="eq-label">Mestel coefficient <span class="tag tag-der">DERIVED</span></div>
-      \[C=\frac{32\pi acGk}{25.5\,\kappa_0\,\mu_{\rm env} m_u}\left[K_1\!\left(\frac{\mu_{\rm env} m_u}{k\mu_{e,{\rm env}}}\right)^{5/3}\right]^{3}\;\propto\;\frac{\mu_{\rm env}^{4}}{\mu_{e,{\rm env}}^{5}\,\kappa_0}.\]
-    </div>
+<p>The cooling coefficient C describes how readily heat escapes through the envelope. 
+In the Mestel–Kramers model its most useful composition dependence is</p>
 
+\[C\propto
+\frac{\mu_{\rm env}^{4}}
+{\kappa_0\mu_{e,{\rm env}}^{5}}\].
+
+<p>The composition therefore enters the model in three distinct places: the core \(\mu_e\) sets the white-dwarf structure, 
+\(A_{\rm ion}\) sets the ionic heat capacity, and the envelope composition sets \(C\) through its opacity and molecular weights. 
+The full expression for \(C\), and its derivation from the envelope model, are given below.</p>
+	
 	<details>
-	<summary>What is the Mestel coefficient \(C\)?</summary>
-	The coefficient \(C\) contains all the details of how heat escapes through the envelope. 
-	It depends on the envelope opacity, chemical composition, and the point where the non-degenerate 
-	envelope joins the degenerate core. The power-law dependence shown on the right is often more 
-	informative than the full expression: cooling is slowed by larger opacity and sped up or 
-	slowed down dramatically by changes in the envelope molecular weights.
-	</details><br>
+	<summary>Where does the Mestel coefficient C come from?</summary>
+	The coefficient C is not fitted; it is derived within the analytic Mestel–Kramers model, 
+	whose opacity law carries its own Gaunt-factor and composition approximations. 
+	The envelope is described by Kramers opacity,
+	\(\kappa=\kappa_0\rho T^{-7/2}\).
+	With a zero surface boundary condition, the envelope solution gives
 
-    <p><strong>Which composition?</strong> The layer where the electrons become degenerate is the base of the envelope, so it is made of <em>envelope</em> material, and both molecular weights in the matching are the envelope's: \(\mu_{\rm env}\) from \(X_{\rm env}\) and \(Z_{\rm env}\), and \(\mu_{e,{\rm env}}=2/(1+X_{\rm env})\), which is 1.176 for the default envelope. The \(\mu_e\) of the deeper core (the <code>--mu_e</code> option) does not appear in \(C\). That is an assumption about where the boundary sits, and it matters a great deal, because \(C\) depends on \(\mu_{e,{\rm env}}\) to the fifth power: had the program used the core value \(\mu_e=2\) in that place, \(C\) would be 14.2 times smaller and the default cooling age would be about 79.8 Gyr instead of 5.62. It is a reasonable idealisation for a thin hydrogen-rich envelope over a carbon–oxygen core, and a real star's stratified composition is more complicated than either choice.</p>
+	\[P=\sqrt{2K'/8.5}\;\;T^{4.25},
+	\qquad
+	K'=\frac{16\pi a_{\rm rad}cGMk_B}
+	{3\kappa_0\mu_{\rm env}m_uL},\]
+
+where \(a_{\rm rad}\) is the radiation constant; it is unrelated to the opacity exponent \(a\) used in Beat 1.
+
+At the base of the envelope, this solution is matched to the isothermal degenerate core. 
+The matching point is defined by equality of the non-degenerate gas pressure and the electron degeneracy pressure,
+\[K_1\left(\frac{\rho}{\mu_{e,{\rm env}}}\right)^{5/3} = \frac{\rho k_BT_c}{\mu_{\rm env}m_u},\]
+where \(K_1\) is the nonrelativistic electron-degeneracy pressure constant in
+\(P_{\rm deg}=K_1(\rho/\mu_e)^{5/3},\) with \(K_1\simeq1.0036\times10^7\)
+in the SI convention used by the program.
+
+Eliminating the transition density gives
+\[C=
+\frac{32\pi a_{\rm rad}cGk_B}
+{25.5\,\kappa_0\mu_{\rm env}m_u}
+\left[
+K_1
+\left(
+\frac{\mu_{\rm env}m_u}
+{k_B\mu_{e,{\rm env}}}
+\right)^{5/3}
+\right]^3,\]
+
+and therefore
+
+\[C\propto
+\frac{\mu_{\rm env}^{4}}
+{\kappa_0\mu_{e,{\rm env}}^{5}}.\]
+
+<p><strong>Which composition enters C?</strong> The degeneracy boundary is at the base of the envelope, 
+so the molecular weights used in this matching are those of the envelope: \(\mu_{\rm env}\) is determined by 
+\(X_{\rm env}\) and \(Z_{\rm env}\), and \(\mu_{e,{\rm env}}=2/(1+X_{\rm env})\).
+For the default envelope, \(\mu_{e,{\rm env}}=1.176.\) 
+The deeper core value selected by <code>--mu_e</code> does not appear in \(C\); it instead sets the white-dwarf structure.</p>
+
+
+<p>This distinction matters because C depends on \(\mu_{e,{\rm env}}^{-5}.\) 
+If the program used the default core value \(\mu_e=2\) at the matching point instead, 
+\(C\) would be 14.2 times smaller and the calculated cooling time over the default temperature 
+interval would be about 79.8 Gyr rather than 5.62 Gyr. 
+This is a counterfactual illustrating the sensitivity of the Mestel model to the composition assumed at the matching layer,
+not an alternative prediction for a real white dwarf.</p>
+
+
+	
+	</details><br>
+	
+
+
+
     <p>Integrating the cooling equation from a finite starting temperature gives the exact result</p>
 
 
@@ -780,6 +862,9 @@ python main.py --mode wdcool --wd_mass 0.6 --A_ion 4 --outdir ./figures --csvdir
         \;\xrightarrow[\;T_c\ll T_{c,0}\;]{}\; t\propto T_c^{-5/2},
         \qquad L\propto t^{-7/5}.\]
     </div>
+	
+	<p>Here \(U'=dU/dT_c=3k_BM/(2A_{\rm ion}m_u)\), and \(A_{\rm ion}\) 
+	is the mean ion mass number selected by <code>--A_ion</code>.</p>
 
 	<details>
 	<summary>Where does the \(L\propto t^{-7/5}\) cooling law come from?</summary>
@@ -796,7 +881,18 @@ python main.py --mode wdcool --wd_mass 0.6 --A_ion 4 --outdir ./figures --csvdir
     <h2>Beat 8 · An ideal neutron gas</h2>
     <p>Now do to neutrons what Beat 6 did to electrons: take an ideal degenerate gas as the equation of state, but integrate the equations of general relativistic structure rather than Newton's. This is the historical calculation of Oppenheimer and Volkoff, a benchmark that is known to fail.</p>
 <pre>python main.py --mode nsmr --eos neutron</pre>
-    <p>The figure has three panels. On the left, mass against radius: the stable branch, a dashed unstable branch, a star at the maximum mass and a dashed red line at the roughly 2 solar-mass benchmark set by the heaviest precisely measured pulsars. Ignore the two steep lines on that panel until Beat 10. In the middle, mass against central density, with the turning point starred. On the right, compactness and surface redshift. Read the summary: a maximum mass of 0.7100 solar masses at a radius of 9.313 km.</p>
+
+<p><code>--eos</code> selects the equation of state. An equation of state provides a mathematical connection between measurable variables such as 
+pressure (P), volume (V), temperature (T), amount of substance (n), and sometimes internal energy or density,
+describing the state of matter under given physical conditions.</p>
+
+
+    <p>The figure has three panels. On the left, mass against radius: the stable branch, a dashed unstable branch, 
+	a star at the maximum mass and a dashed red line at the roughly 2 solar-mass benchmark set by the heaviest precisely measured 
+	pulsars. Ignore the two steep lines on that panel until Beat 10. In the middle, mass against central density, 
+	with the turning point starred. On the right, 
+	compactness \(GM/(Rc^2)\) and surface redshift \(z\). 
+	Read the summary: a maximum mass of 0.7100 solar masses at a radius of 9.313 km.</p>
     <p>Three tasks, in order. Compare the maximum mass with the benchmark line. Then find on the middle panel the central density at which the mass stops rising, and say what the dashed part of the curve beyond it represents. Then say what is wrong, the arithmetic or the assumption.</p>
     <p>The calculation uses the TOV equations:</p>
 
@@ -807,15 +903,24 @@ python main.py --mode wdcool --wd_mass 0.6 --A_ion 4 --outdir ./figures --csvdir
 
 	<details>
 	<summary>What are the TOV equations?</summary>
-	These are the general-relativistic versions of the stellar structure equations. 
+	<p>These are the general-relativistic versions of the stellar structure equations. 
 	The first equation says how mass accumulates as spherical shells are added. 
 	The second is hydrostatic equilibrium: gravity pulls inward while pressure pushes outward. 
 	Unlike the Newtonian equation, general relativity treats pressure itself as a source of gravity 
 	and includes the spacetime-curvature factor \(1-2Gm/(rc^2)\). A neutron star is compact enough 
-	that these relativistic corrections are essential.
+	that these relativistic corrections are essential.</p>
+	<p>\(\epsilon\) is total energy per volume including rest
+    mass, and \(m(r)\) is the enclosed gravitational mass.</p>
 	</details><br>	
 
-    <p>Two equations of state are provided. The ideal degenerate neutron gas uses the same exact Fermi-gas formulae as the white dwarf with \(m_e\to m_n\), including the total energy density</p>
+    <p>Two equations of state are provided. For the ideal degenerate neutron gas, 
+	the pressure has the same Fermi-gas form used for the white-dwarf electrons 
+	in Beat 6, with \(m_e\) replaced by \(m_n.\) The density relation is different, 
+	however, because the neutrons provide both the degeneracy pressure and 
+	nearly all the mass. The Newtonian structure calculation uses the neutron 
+	rest-mass density, whereas the TOV equations use the total mass-energy 
+	density \(\epsilon/c^2\), including the neutrons' kinetic energy.
+	</p>
 
     <div class="eq-block"><div class="eq-label">Fermi-gas energy density and sound speed <span class="tag tag-der">DERIVED</span></div>
       \[\epsilon=A_n\!\left[3x(2x^2+1)\sqrt{1+x^2}-3\,\mathrm{asinh}\,x\right],\qquad
@@ -826,15 +931,25 @@ python main.py --mode wdcool --wd_mass 0.6 --A_ion 4 --outdir ./figures --csvdir
 	<summary>What do these equations describe?</summary>
 	These are the properties of an ideal, completely degenerate neutron gas. The first equation
 	gives the total energy density, including both rest-mass energy and kinetic energy, 
-	as a function of the relativity parameter \(x=p_F/(m_nc)\). The second gives the sound speed, which 
-	measures how rapidly the pressure responds to compression. As the neutrons become highly 
+	as a function of the relativity parameter \(x=p_F/(m_nc)\), where  \(A_n = πm_n^4c^5/(3h^3)\) 
+	for the neutron Fermi gas.
+	
+	The second gives the sound speed, which 
+	measures how fast small pressure disturbances propagate. As the neutrons become highly 
 	relativistic (\(x\gg1\)), the sound speed approaches \(c/\sqrt{3}\), 
 	the characteristic limit for an ultrarelativistic Fermi gas. Together with the TOV equations, 
 	these relations are enough to calculate the classic Oppenheimer-Volkoff mass-radius curve.
 	</details><br>	
 
-    <p>This reproduces the Oppenheimer–Volkoff result of 0.71 solar masses at a radius of 9.3 km. The calculation is correct; the <em>assumption</em> is inadequate. A cold ideal neutron gas is not what neutron stars are made of, and the factor-of-three discrepancy with the measured masses is the cleanest possible demonstration that the nuclear interaction, not degeneracy alone, is what holds a neutron star up.</p>
-    <p>What actually supports a real neutron star is the pressure of <em>strongly interacting</em> nuclear matter, of which Fermi degeneracy is only one contribution; the repulsive part of the nucleon–nucleon interaction at supranuclear density is what stiffens the equation of state enough to hold up two solar masses. That is what the <code>polytrope</code> option stands in for, crudely, with one adjustable stiffness (Beat 9).</p>
+    <p>This reproduces the Oppenheimer–Volkoff result of 0.71 solar masses at a radius of 9.3 km.
+	The calculation is correct; the <em>assumption</em> is inadequate. 
+	Degeneracy contributes pressure, but a cold, noninteracting neutron gas 
+	cannot support the observed high neutron-star masses. 
+	Nuclear interactions modify and stiffen the equation of state.</p>
+    <p>In real neutron-star matter, repulsive contributions from the 
+	nucleon–nucleon interaction at high density can make the equation of state substantially 
+	stiffer than that of the ideal gas. 
+	The <code>polytrope</code> option in Beat 9 provides a crude, adjustable model of that additional stiffness.</p>
     <p><em>Experiments that go with this beat:</em> <a href="#exp5">EXP-5</a> in <a href="#experiments">Suggested Experiments</a>.</p>
   </section>
 
@@ -867,7 +982,35 @@ python main.py --mode nsmr --gamma 3.0 --p_nuc 0.04</pre>
 	matter resists compression near typical neutron-star densities.
 	</details><br>
 	
-    <p>The defaults \(\Gamma=2.5,\ p_{\rm nuc}=0.04\) give a maximum mass of 2.18 solar masses at a radius of 11.7 km. With a resolved turning point the program checks \(c_s/c\) over the contiguous stable branch; without one it checks all converged sampled models, including those beyond the largest sampled mass. It reports the maximum and flags an acausal choice explicitly; with the defaults the peak is 0.84, so the sampled stable branch passes the sound-speed check. Note that a single \(\Gamma\)-law normalised at one density is a toy: it is a way of asking what stiffness implies, not a nuclear equation of state.</p>
+    <p>The defaults \(\Gamma=2.5,\ p_{\rm nuc}=0.04\) give a maximum mass of 2.18 solar masses at a radius of 11.7 km. 
+	With a resolved turning point the program checks \(c_s/c\) over the contiguous stable branch; 
+	without one it checks all converged sampled models, including those beyond the largest sampled mass. 
+	It reports the maximum and flags an acausal choice explicitly; with the defaults the peak is 0.84, 
+	so the sampled stable branch passes the sound-speed check. 
+	Note that a single \(\Gamma\)-law normalised at one density is a toy: it is a way of asking what stiffness implies, 
+	not a nuclear equation of state.</p>
+	
+	<details>	
+	<summary>Why can a stiff polytrope become acausal?</summary>
+
+	For the toy polytropic equation of state,
+
+	\[P=K\rho^\Gamma, \qquad \epsilon=\rho c^2+\frac{P}{\Gamma-1},\]
+
+	the sound speed is
+	
+	\[\frac{c_s^2}{c^2} = \frac{dP}{d\epsilon} = \frac{\Gamma P} {\rho c^2+\Gamma P/(\Gamma-1)}.\]
+	
+
+	At high pressure this approaches
+
+	\[\frac{c_s^2}{c^2}\longrightarrow\Gamma-1.\]
+
+	Therefore, if \(\Gamma>2,\) extending this single power law to sufficiently high density 
+	eventually gives \(c_s \gt c.\) This does not mean that real nuclear matter 
+	behaves that way; it means that the toy equation of state has been extrapolated 
+	beyond its physically acceptable range.
+	</details><br>
 
 	<p>For a Newtonian polytrope whose adiabatic exponent is \(\Gamma\), radial stability
 	requires \(\Gamma \gt 4/3\); \(\Gamma = 4/3\) is marginal. A separate condition for a finite
@@ -894,13 +1037,66 @@ python main.py --mode nsmr --gamma 3.0 --p_nuc 0.04</pre>
 <pre>python main.py --mode nsmr --eos neutron
 python main.py --mode nsmr --eos neutron --newtonian
 python main.py --mode nsmr --eos neutron --newtonian --rho_hi 1e21</pre>
-    <p>The first run is Beat 8 again. The Newtonian run reports no turning point: the summary says that the mass is still rising at the highest central density sampled, reports a <em>largest sampled mass</em> rather than a maximum mass, and withholds the redshift and the Buchdahl bound, which are results of general relativity. The program applies its turning-point test only to TOV sequences and does not classify the stability of a Newtonian one (see below). The third panel now shows where \(GM/Rc^2\) leaves the regime in which Newtonian gravity is even approximately valid, and the notes block counts the models with \(GM/Rc^2&gt;1/2\) (six of forty), whose radius is smaller than the Schwarzschild radius \(2GM/c^2\) of their own mass. Raise the density by a factor of twenty, as in the last command, and the sequence still does not turn over: the largest sampled model has 5.09 solar masses in a radius of 3.55 km, well inside the roughly 15 km Schwarzschild radius of its own mass.</p>
-    <p>Three tasks, in order. Compare the mass–radius panels of the first two runs at low density, where the stars are dilute, and at high density. Then, on the general-relativistic run, find the two steep lines on the left panel and say what each one bounds. Then say why pressure that gravitates produces a turning point at a modest compactness (Beat 8: \(GM/Rc^2\approx0.11\)), while the Newtonian neutron-gas sequence has none and runs on into models inside their own horizons.</p>
+
+
+\[\text{Newtonian:}\qquad \frac{dm}{dr}=4\pi r^2\rho, \qquad \frac{dP}{dr}=-\frac{Gm\rho}{r^2},\]
+\[\text{TOV:}\qquad \frac{dm}{dr}=\frac{4\pi r^2\epsilon}{c^2}, \qquad \frac{dP}{dr} = -\frac{G(\epsilon/c^2+P/c^2)
+(m+4\pi r^3P/c^2)} {r^2(1-2Gm/rc^2)}.\]
+
+<p>To compare the two gravity laws cleanly, use models with the same central density. 
+Points at the same mass on the left panel generally correspond to different central densities. 
+Use the middle panel or the CSV output to select matched values of \(\rho_c,\) 
+and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\) and \(2Gm/(rc^2)\ll1.\)</p>
+
+    <p>The first run is Beat 8 again. The Newtonian run reports no turning point: 
+	the summary says that the mass is still rising at the highest central density sampled, 
+	reports a <em>largest sampled mass</em> rather than a maximum mass, and withholds the 
+	redshift and the Buchdahl bound, which are results of general relativity. 
+	The program applies its turning-point test only to TOV sequences and does not classify the 
+	stability of a Newtonian one (see below). 
+	In the second run, the third panel now shows where the compactness \(GM/Rc^2\) 
+	leaves the regime in which 
+	Newtonian gravity is even approximately valid, and the notes block counts the 
+	models with \(GM/Rc^2&gt;1/2\) (six of forty), whose radius is smaller than the Schwarzschild 
+	radius \(2GM/c^2\) of their own mass, showing the Newtonian extrapolation has failed. 
+	Raise the density by a factor of twenty, as in the last command (increasing <code>rho_hi</code>
+	from <code>5e19</code> to <code>5e21</code>, 
+	and the sequence still does not turn over: the largest sampled model has 5.09 solar masses 
+	in a radius of 3.55 km, well inside the roughly 15 km Schwarzschild radius of its own mass.</p>
+    <p>Three tasks, in order. 
+	First, use the middle panel or CSV output to compare the Newtonian and TOV models at the same 
+	low central density and at the same high central density. Record how their masses and radii differ. 
+	Then inspect the equations and identify which relativistic correction factors become 
+	negligible in the low-density limit. Then, on the general-relativistic run, 
+	find the two steep lines on the left panel and say what each one bounds. 
+	Then say why pressure that gravitates produces a turning point at a modest compactness 
+	(Beat 8: \(GM/Rc^2\approx0.11\)), 
+	
+	while the Newtonian neutron-gas sequence has none and continues into the regime \(R<2GM/c^2,\) 
+	where the Newtonian extrapolation is no longer physically meaningful.
+	</p>
     
     <p>Both objects have a maximum mass, and for related but distinct reasons. In the white dwarf the softening of the equation of state is enough on its own. In the neutron star general relativity intervenes as well: pressure itself gravitates in the TOV equations, so adding pressure to a very compact star can make it <em>less</em> stable. The Newtonian and relativistic calculations can be compared directly with <code>--newtonian</code>.</p>
-    <p>Be careful about what &ldquo;no turning point&rdquo; means here. The Newtonian neutron gas does have a limiting mass of the white-dwarf kind: its pressure softens from \(P\propto\rho^{5/3}\) to \(P\propto\rho^{4/3}\) as the neutrons become relativistic, so the argument of Beat 6 applies with \(\mu_e=m_n/m_u=1.0087\) and gives a limit of \(5.825\,\mu_e^{-2}\approx5.73\) solar masses. The sequence approaches it only as the central density goes to infinity, and every model near it lies far inside its own horizon (the models in this program reach 5.09 at \(10^{21}\,\mathrm{kg\,m^{-3}}\) and 5.55 at \(10^{22}\); at still higher density the default step size no longer resolves the star, and the computed masses can overshoot the limit slightly, which is one more reason the program never reports a Newtonian peak as a maximum mass). It is a limit of the Newtonian equation, not the mass of any star that could exist. What Newtonian gravity lacks is the neutron star&rsquo;s own maximum: the turning point at modest compactness, which comes from pressure gravitating in general relativity.</p>
+ 
+	<p>Be careful about what &ldquo;no turning point&rdquo; means here. 
+	In Newtonian gravity, the ideal neutron gas still has a Chandrasekhar-like asymptotic mass because 
+	its pressure softens from \(P\propto\rho^{5/3}\) to \(P\propto\rho^{4/3}\) as the neutrons become relativistic. 
+	The limiting mass scales as the inverse square of the mass per pressure-supporting fermion:
+
+	\[M_{\rm lim}\propto \left(\frac{\hbar c}{G}\right)^{3/2}m_n^{-2}.\]
+
+	Equivalently, replacing the white dwarf’s mass per electron, \(\mu_em_u,\) 
+	by the neutron mass \(m_n\) in the Chandrasekhar scaling gives
+
+	\[M_{\rm lim}\simeq 5.825\left(\frac{m_u}{m_n}\right)^2M_\odot \simeq5.73\,M_\odot.\]
+
+	This is an asymptotic limit approached as the central density tends to infinity, 
+	not a resolved maximum at a finite central density.</p>
+	
     <p>And be careful what this does <em>not</em> say. Newtonian stars have radial-stability criteria of their own; the program simply does not evaluate them. A polytrope whose adiabatic index is \(\Gamma\) is stable for \(\Gamma&gt;4/3\), marginal at \(4/3\) and unstable below it, and the effective index of the ideal neutron gas falls from \(5/3\) towards \(4/3\) as the neutrons become relativistic but never below it, so in Newtonian gravity that gas is stable at every density and its mass climbs towards its limit without turning over. General relativity raises the critical index above \(4/3\), by an amount that grows with compactness, and the turning point of the TOV sequence is, roughly, where the falling effective index meets that rising threshold. The Newtonian run therefore shows that <em>this</em> sequence has no maximum of its own, not that Newtonian stars have no stability limit.</p>
-    <p>Two reference curves are drawn on the mass–radius panel of a relativistic run. The horizon \(R=2GM/c^2\) needs no assumptions. The Buchdahl bound \(R\ge9GM/4c^2\), equivalently \(GM/Rc^2\le4/9\), does: it is a theorem about static, spherical, isotropic fluid spheres whose density does not increase outward. It is an excellent orientation for how little room is left between a neutron star and a horizon, but it is a statement about that class of configurations, not an unconditional law. Neither curve is drawn for a Newtonian run, where neither belongs.</p>
+    <p>Two reference curves are drawn on the mass–radius panel of a relativistic run. 
+	The horizon \(R=2GM/c^2\) is the Schwarzschild-radius reference for a spherical, nonrotating mass. 
+	The Buchdahl bound \(R\ge9GM/4c^2\), equivalently \(GM/Rc^2\le4/9\), does: it is a theorem about static, spherical, isotropic fluid spheres whose density does not increase outward. It is an excellent orientation for how little room is left between a neutron star and a horizon, but it is a statement about that class of configurations, not an unconditional law. Neither curve is drawn for a Newtonian run, where neither belongs.</p>
     <p><em>Experiments that go with this beat:</em> <a href="#exp10">EXP-10</a> in <a href="#experiments">Suggested Experiments</a>.</p>
   </section>
 
@@ -933,7 +1129,10 @@ python main.py --mode nsmr --eos neutron --newtonian --rho_hi 1e21</pre>
 		</p></div>
       <div class="exp-card" id="exp7"><div class="ec-num">EXP-7 · Intermediate</div>
         <h4>The Mestel slope</h4>
-        <p>Write a default cooling run to CSV. On log–log axes, fit \(\log L\) against \(\log t\) over the last decade in time, then over the whole curve. Which fit is close to \(-7/5\), and what is the star doing in the flat early part?</p></div>
+        <p>Perform a default cooling run with the output written to a CSV. 
+		Fit \(\log L\) against \(\log t\) for all rows with \(t \gt 0\), then for
+  		\(t \ge t_{\rm end}/10\). 
+		Which fit is close to \(-7/5\), and what is the star doing in the flat early part?</p></div>
       <div class="exp-card" id="exp8"><div class="ec-num">EXP-8 · Intermediate</div>
         <h4>Support is not heat</h4>
         <p>Hold <code>--wd_mass 0.6 --mu_e 2</code> and change <code>--A_ion</code> among 4, 12, 14 and 16. Which number moves, radius or cooling age? Then change only <code>--mu_e</code> and say which number moves now.</p></div>
@@ -943,7 +1142,7 @@ python main.py --mode nsmr --eos neutron --newtonian --rho_hi 1e21</pre>
 		For each quantity you use, label it as: (1) integrated by the program, (2) supplied by a fit or classification rule, or (3) belonging to an evolutionary phase that is skipped entirely.
 		</p></div>
       <div class="exp-card" id="exp10"><div class="ec-num">EXP-10 · Advanced</div>
-        <h4>Where Newton walks through a horizon</h4>
+        <h4>Where the Newtonian extrapolation fails</h4>
         <p>Compare <code>--eos neutron</code> with and without <code>--newtonian</code>. At what compactness does the TOV sequence turn over? What does the Newtonian sequence do instead when you raise <code>--rho_hi</code>? Why does pressure that gravitates produce a turning point at modest compactness?</p></div>
     </div>
   </section>
@@ -1029,8 +1228,14 @@ python main.py --mode nsmr --eos neutron --newtonian --rho_hi 1e21</pre>
       <tr><td class="pname">--newtonian</td><td class="pdefault">off</td><td>—</td><td>Integrate Newtonian hydrostatic equilibrium instead of the TOV equations. The redshift and the Buchdahl bound, which are results of general relativity, are then withheld from the summary, the plot and the CSV file; the turning-point test is not applied, so the stability of a Newtonian sequence is not classified and its CSV rows are marked <em>not classified</em>; and \(GM/Rc^2\) is reported instead as a diagnostic showing where the Newtonian description has broken down.</td></tr>
       <tr><td class="pname">--n_mr</td><td class="pdefault">40</td><td>—</td><td>Number of stellar models along the sequence.</td></tr>
       <tr><td class="pname">--rho_lo</td><td class="pdefault">1e17</td><td>kg m\(^{-3}\)</td><td>Lowest central density.</td></tr>
-      <tr><td class="pname">--rho_hi</td><td class="pdefault">5e19</td><td>kg m\(^{-3}\)</td><td>Highest central density; for a TOV run, raise it if the summary warns that the mass is still rising. The program reports no turning point for a Newtonian run, so raising it there only pushes the models further inside their own horizons.</td></tr>
-      <tr><td class="pname">--m_observed</td><td class="pdefault">2.01</td><td>\(M_\odot\)</td><td>An observational reference mass drawn on the first panel; 0 removes it, and negative values are refused. Read it as a round \(\sim2\,M_\odot\) benchmark rather than a sharp bound: the most precisely measured high-mass pulsar, PSR J0740+6620, is \(2.08\pm0.07\,M_\odot\) (Fonseca et al. 2021), and less precise measurements of other systems run higher still.</td></tr>
+      <tr><td class="pname">--rho_hi</td><td class="pdefault">5e19</td><td>kg m\(^{-3}\)</td><td>Highest central density; for a TOV run, raise it if the summary warns that the mass is still rising. The program reports no turning point for a Newtonian run, so 
+	  
+	  raising it there only extends the sequence farther into the regime \(R<2GM/c^2,\) 
+	  where the Newtonian model is no longer physically meaningful.
+	  
+	  </td></tr>
+      <tr><td class="pname">--m_observed</td><td class="pdefault">2.01</td><td>\(M_\odot\)</td><td>An observational reference mass drawn on the first panel; 0 removes it, and negative values are refused. Read it as a round \(\sim2\,M_\odot\) benchmark rather than a sharp bound: \(m_{\rm observed}\) for the high-mass pulsar PSR J0740+6620
+	   is \(2.08\pm0.07\,M_\odot\) (Fonseca et al. 2021), and measurements of other systems run higher still.</td></tr>
       <tr><td class="pname">--step_frac</td><td class="pdefault">0.01</td><td>—</td><td>Fractional step size for the structure integrations, in \((10^{-5},0.1]\). Applies to <code>wdcool</code> as well.</td></tr>
     </tbody></table>
 	
