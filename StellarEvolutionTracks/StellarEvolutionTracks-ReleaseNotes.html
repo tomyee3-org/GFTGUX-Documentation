@@ -1,12 +1,91 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>StellarEvolutionTracks 1.8.0 Release Notes</title></head><body>
-<h1>StellarEvolutionTracks 1.8.0 Release Notes</h1>
-<p><b>Version:</b> 1.8.0; <b>Build:</b> a33f673a91a1; <b>Date:</b> 2026-09-27.</p>
+<html lang="en"><head><meta charset="utf-8"><title>StellarEvolutionTracks 1.9.2 Release Notes</title></head><body>
+<h1>StellarEvolutionTracks 1.9.2 Release Notes</h1>
+<p><b>Version:</b> 1.9.2; <b>Build:</b> 7e891606fada; <b>Date:</b> 2026-12-13.</p>
+
 <h2>Release Status</h2>
-<p>This Kickoff4 continues the provisional 1.7.0 development and addresses the Audit23 findings. In that review Codex held 1.7.0 for two P2 and one P3 defect; Grok considered it suitable for students while flagging one P3 explanation; Copilot reported no finding. The earlier Audit22 round produced 1.7.0; Audit23 changed no files. Claude's Audit41 recommended approval for 1.8.0 conditional on restoring the preserved 1.7.0 bug reports; this documentation-only response corrects them. Claude's review of this response and the release decision are pending. The 1.7.0 provisional notes are retained below.</p>
+<p>Claude, Grok and Gemini all approved version 1.9.2, build 7e891606fada, in Audit52 on 13 December 2026. There were no open P1–P3 findings. At Audit51, Claude and Grok recommended revision; Gemini recommended approval. The release retains the Audit52 build. The 1.9.1 Kickoff5 record is preserved below.</p>
+
 <h2>Open Bugs</h2>
-<p>No P1–P3 issue remains confirmed: Claude verified the five Audit23 fixes and identified a P2 historical-documentation defect in Audit41, corrected here. This response awaits his review.</p>
+<p>No open P1–P3 defects. The low-luminosity subgiant behaviour reported in Audit51 is documented below as a model limitation.</p>
+
 <h2>Major Improvements in This Release</h2>
+<ul>
+<li>The dashed TOV density-panel curve is labelled “unstable branch”, including where the polytrope’s mass rises again at high central density. Its computed masses, classification and styling have not changed.</li>
+<li>The neutron-star summary distinguishes a sampled maximum from the case where no turning point is resolved. When models fail, it reports a numerical integration or acceptance failure, gives the individual details, and suggests reducing <code>--step_frac</code> on the same density grid. The existing integrator, grid and sound-speed check are unchanged.</li>
+<li>The stellar-track summary withholds a mass-only remnant estimate when the fitted mass is inconsistent with the initial mass or with the model’s helium-ignition requirement. If the track reaches its imposed core cap, the summary gives the integrated core mass and explains that it would be the remnant if the envelope were removed.</li>
+<li>The HR summary distinguishes its printed out-of-range turn-off message from the blank CSV field. All eleven sample figures were regenerated from this build for Audit52 and are included in the release.</li>
+</ul>
+
+<h2>Test Suite Growth</h2>
+<p>All 290 tests passed for the Audit52 candidate (up from 289 tests in 1.9.1), including the new check that an unfinished low-mass track does not report a remnant mass in its console or CSV output. Existing checks cover the remnant boundaries, dropped neutron-star models, and labels and math delimiters for all 21 Help equation blocks. Claude and Gemini independently passed the same suite. Run from <code>GFTGUX-Programs/StellarEvolutionTracks/tests</code> with <code>python -W error::RuntimeWarning -m unittest discover</code> and the canonical Help in its sibling documentation path.</p>
+
+<h2>Known Limitations</h2>
+<ul>
+<li>The program links separate teaching models. An imposed low-mass core cap does not calculate envelope loss. The very low luminosity subgiant calculation extends the giant-branch temperature fit beyond its intended range and can briefly predict a hotter, smaller star.</li>
+<li>A TOV peak is located on the sampled density grid without off-grid refinement. A coarse integration step can fail for very stiff equations of state at high density. The surface-cutoff comparison checks one model near the peak.</li>
+<li>Mestel cooling omits several cooling processes. Neither neutron-star equation of state is a realistic nuclear-matter fit.</li>
+<li>Output collision suffixes are allocated separately for each file type and are not protected by an atomic reservation across processes. Offline Help displays unrendered TeX.</li>
+</ul>
+
+<h2>Known Minor Maintenance Items</h2>
+<ul>
+<li>CSV files retain their structured warning comments as well as the copied console notes. When no remnant estimate is available, the CSV header repeats that status in the basis label. The commented header is written in UTF-8; import with that encoding in spreadsheets.</li>
+<li>Some console labels are one column out of alignment, and two notices start with a lowercase letter. One track plot still refers readers to the internal name <code>phase_end</code>; in the console, look for <b>Ends at</b>.</li>
+<li>Suggested Experiments retain their established numbering. Difficulty badges indicate the level of each exercise.</li>
+<li>The HR workload limit includes the allowed post-main-sequence steps even when that phase is disabled. Some mode-specific flags have no effect in other modes.</li>
+<li>A regression check using an intentionally small figure can emit a Matplotlib layout UserWarning.</li>
+</ul>
+
+<h2>Version Identification</h2>
+<p><b>MODEL_VERSION:</b> 1.9.2; <b>BUILD_ID:</b> 7e891606fada. The SHA-256-based build identifier covers the four core Python files. The Help, Guide and tests do not change it. The Guide’s images were generated on 2026-12-12 with Python 3.12.16, NumPy 2.3.5 and Matplotlib 3.10.8.</p>
+<p><b>For Python callers:</b> <code>predicted_remnant()</code> can return <code>None</code> for the kind and mass. Check <code>remnant_msun</code> for <code>None</code> before formatting it or doing arithmetic. The approved version number is retained for this release.</p>
+
+<h2>Earlier Notes — StellarEvolutionTracks 1.9.1</h2>
+<p>Historical record from Kickoff5, before Audit51. The status and build details below refer to 1.9.1.</p>
+<h3>Release Status</h3>
+<p>Kickoff5 is ready for independent audit. The previous archived review, Claude’s Audit41, recommended 1.8.0 conditionally on restoring its historical documentation; the response made that repair. No reviewer has issued a release recommendation for 1.9.1. The intervening 1.9.0 and 1.9.1 changes and earlier review history are recorded below.</p>
+
+<h3>Open Bugs</h3>
+<ul>
+<li><b>K5-P3-01 (P3, Kickoff5 preparation):</b> The default polytrope’s dashed mass-versus-central-density branch includes a rising segment, but its legend says dM/dρ<sub>c</sub> &lt; 0. Reproduction: run <code>python main.py --mode nsmr</code>; the dashed curve rises at high density, where the indicated slope should not be negative.</li>
+</ul>
+
+<h3>Major Improvements in This Release</h3>
+<ul>
+<li>Version 1.9.0: every CSV includes the terminal run summary and warnings in its commented header. This includes the separate isochrone and white-dwarf mass–radius CSVs. Data columns are unchanged.</li>
+<li>Version 1.9.1: a single run-start timestamp is reused in all of a run’s CSV, PNG and provenance filenames, and in their recorded run metadata. Outputs written on opposite sides of a second boundary still show the same run timestamp.</li>
+<li>Kickoff5: one canonical Beats Help file. The revised experiments distinguish a plotted isochrone from a console turn-off estimate, separate a schematic remnant from the star that actually reaches the end of a track, and compare opacity while holding the burning law fixed. The SampleOutputs Guide has one regenerated figure for each of the eleven Beats.</li>
+</ul>
+
+<h3>Test Suite Growth</h3>
+<p>The 1.8.0 package reported 315 tests across two Help variants. The unified Help suite passed all 289 tests; duplicate variant coverage is retired. The checks verify the current Help and exercise the shared timestamp and terminal-summary CSV output in all four modes. Run from <code>GFTGUX-Programs/StellarEvolutionTracks/tests</code> with <code>python -W error::RuntimeWarning -m unittest discover</code>. The single canonical Help must be in its packaged sibling documentation path.</p>
+
+<h3>Known Limitations</h3>
+<ul>
+<li>The program links separate teaching models rather than evolving one star through every phase. The low-mass track stops at an imposed core cap and does not calculate envelope loss.</li>
+<li>Mestel cooling omits several physical cooling processes. Neither neutron-star equation of state is a realistic nuclear-matter fit.</li>
+<li>A TOV turning point is resolved on the sampled density grid, without off-grid refinement. The surface-cutoff comparison checks one model near the peak.</li>
+<li>File collision suffixes are allocated separately for each output type and are not protected by an atomic cross-process reservation. Offline Help displays unrendered TeX.</li>
+</ul>
+
+<h3>Known Minor Maintenance Items</h3>
+<ul>
+<li>The HR workload limit includes the allowed post-main-sequence steps even when that phase is disabled. Some mode-specific flags have no effect in other modes.</li>
+<li>A regression check using an intentionally small figure can emit a Matplotlib layout UserWarning.</li>
+</ul>
+
+<h3>Version Identification</h3>
+<p><b>MODEL_VERSION:</b> 1.9.1; <b>BUILD_ID:</b> b7fb171f9081. The SHA-256-based build identifier covers the four core Python files. The Help, Guide and test updates do not change it. The Guide’s images were generated on 2026-12-12 with Python 3.12.16, NumPy 2.3.5 and Matplotlib 3.10.8.</p>
+
+<h2>Earlier Notes — StellarEvolutionTracks 1.8.0</h2>
+<p>Historical record as of the response to Audit41. These status statements refer to that build.</p>
+<p><b>Version:</b> 1.8.0; <b>Build:</b> a33f673a91a1; <b>Date:</b> 2026-09-27.</p>
+<h3>Release Status</h3>
+<p>This Kickoff4 continues the provisional 1.7.0 development and addresses the Audit23 findings. In that review Codex held 1.7.0 for two P2 and one P3 defect; Grok considered it suitable for students while flagging one P3 explanation; Copilot reported no finding. The earlier Audit22 round produced 1.7.0; Audit23 changed no files. Claude's Audit41 recommended approval for 1.8.0 conditional on restoring the preserved 1.7.0 bug reports; this documentation-only response corrects them. Claude's review of this response and the release decision are pending. The 1.7.0 provisional notes are retained below.</p>
+<h3>Open Bugs</h3>
+<p>No P1–P3 issue remains confirmed: Claude verified the five Audit23 fixes and identified a P2 historical-documentation defect in Audit41, corrected here. This response awaits his review.</p>
+<h3>Major Improvements in This Release</h3>
 <ul>
 <li>The relativistic polytrope sequence now uses a tighter surface-density threshold and checks the maximum-mass radius against a further two-decade tightening. Its summary prints the threshold and measured radius drift, and warns when the drift remains material. This changes radius values for cutoff-sensitive parameter choices while leaving the default example essentially unchanged (KB-1).</li>
 <li>When there is no resolved interior turning point, the causality check covers all converged sampled models and names that scope in the printed summary and warnings. A previously missed acausal high-density sequence is flagged (KB-2).</li>
@@ -14,9 +93,9 @@
 <li>Both tutorial Help styles now describe the low-index polytrope's falling mass, the new surface-cutoff check and the scope of the sound-speed test (KB-4). The mass–radius plot legend no longer covers the maximum-mass marker (KB-5).</li>
 <li>One shared suite requires both Help files and checks their commands and scientific identity. The SampleOutputs guide contains eleven new embedded images, one for each Beat, regenerated from this build.</li>
 </ul>
-<h2>Test Suite Growth</h2>
+<h3>Test Suite Growth</h3>
 <p>The suite grew from 309 tests in 1.7.0 to 315 tests in 1.8.0. Run it from the program folder with <code>MPLBACKEND=Agg python -W error::RuntimeWarning -m unittest tests.test_physics_sev -q</code>. The full suite passed after the revised Beat 9 output assertion was updated. The new cases cover the surface-radius check, provisional-branch causality, turn-off validation and Grok tutorial compatibility; both Help files are required.</p>
-<h2>Known Limitations</h2>
+<h3>Known Limitations</h3>
 <ul>
 <li>These are teaching models and simplified equations of state; no research-grade stellar evolution or realistic neutron-star equation of state is claimed. The four modes are separate model calculations.</li>
 <li>A reported relativistic turning point must be an interior sampled maximum; it is not refined between grid points. Newtonian sequences have no assigned radial-stability classification.</li>
@@ -24,14 +103,14 @@
 <li>The schematic helium-white-dwarf remnant is a mass-based heuristic. White-dwarf Mestel cooling uses the envelope electron weight and excludes several physical cooling mechanisms.</li>
 <li>Output collision avoidance is confined to a process; offline browsers may display MathJax equations in raw TeX.</li>
 </ul>
-<h2>Known Minor Maintenance Items</h2>
+<h3>Known Minor Maintenance Items</h3>
 <ul>
 <li>Some plot panels lack complete visual regression checks; extreme HR plot masses may clip the zero-age line.</li>
 <li>The isochrone/turn-off status categories have no machine-readable taxonomy; <code>build_hr_grid()</code> validates some inputs during integration instead of all at entry.</li>
 <li>The HR workload cap counts post-main-sequence points even when the run disables that stage. Neutron-gas mode silently ignores polytrope-only options.</li>
 <li>Some private helper docstrings refer to older audit IDs. A deliberately small figure produces a Matplotlib <code>UserWarning</code>; the suite promotes only <code>RuntimeWarning</code> to an error.</li>
 </ul>
-<h2>Version Identification</h2>
+<h3>Version Identification</h3>
 <p><b>MODEL_VERSION:</b> 1.8.0; <b>BUILD_ID:</b> a33f673a91a1. The first 12 hexadecimal digits of a SHA-256 digest cover the LF-normalized contents of <code>physics_sev.py</code>, <code>driver_sev.py</code>, <code>main.py</code> and <code>plot_sev.py</code>, with file-name and length framing. Help, guide and tests do not change this identifier. The sample figures were generated on 2026-09-27 using this build.</p>
 <h2>Earlier Provisional Notes — 1.7.0</h2>
 <p>The following preserved notes report the state of 1.7.0 at Audit23. Their “open bugs” and release recommendation describe that earlier build; the 1.8.0 sections above supersede them. Run the historical bug reproductions against the archived 1.7.0 program files; the 1.8.0 fixes change their results.</p>
