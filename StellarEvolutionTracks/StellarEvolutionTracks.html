@@ -237,8 +237,8 @@ details > summary { color: blue; cursor: pointer; }
 	the model cannot derive (in a one-zone star, the internal structure; in the neutron-star polytrope, 
 	the nuclear equation of state). A grey <span class="tag tag-rule">PRESCRIPTION</span> tag marks a rule the 
 	program adopts rather than derives, fits or calibrates: 
-	the constant-luminosity Hertzsprung-gap crossing and the classification of 
-	a remnant from the initial mass are the two examples. 
+	the <em>Blended Giant-Branch Luminosity</em> and the <em>Hertzsprung-Gap Crossing</em> 
+	are the two examples. 
     </div>
     <div class="note"><strong>Reading this page.</strong> Equations are rendered by MathJax from a public CDN. Without a network connection the raw \(\LaTeX\) remains visible as text. The program itself needs no internet access.</div>
   </section>
@@ -257,7 +257,7 @@ python main.py --mode tracks --mass 5.0 --outdir ./figures --csvdir ./data</pre>
 	<li>Every command on this page assumes that working directory.</li> 
 	<li>A run always opens a figure unless you pass <code>--no_plot</code>, which also requires <code>--csvdir</code>.</li>
 	<li><code>--outdir</code> writes a PNG copy of the plot and a provenance file to the designated folder.</li>
-	<li><code>--csvdir</code> writes a CSV file of the plot data and the console output to the designated folder.</li>
+	<li><code>--csvdir</code> writes one or more CSV files of numerical data, with the console summary in each commented header.</li>
 	<li>The output files are especially useful when systematically comparing runs with similar input conditions.</li>  
   </ul>
   </section>
@@ -331,7 +331,7 @@ python main.py --mode nsmr --eos neutron</pre>
 	
     <p>Solar composition \(X=0.70,\ Z=0.02\) gives \(\mu=0.6173\) and \(\mu_e=1.176\). A helium core with \(X=0\) has \(\mu=1.342\), more than twice as large: this factor is the engine of main-sequence evolution.</p>
     <p>Beats 1 and 2 turn that one sentence into numbers.</p>
-    <p><em>Experiments that go with this beat:</em> <a href="#exp1">EXP-1</a> in <a href="#experiments">Suggested Experiments</a>.</p>
+    <p><em>Experiments that go with this beat:</em> <a href="#exp1">EXP-1</a>, <a href="#exp11">EXP-11</a> in <a href="#experiments">Suggested Experiments</a>.</p>
   </section>
 
   <!-- ================================================================ -->
@@ -407,7 +407,7 @@ python main.py --mode tracks --mass 10 --no_postms</pre>
 
 	<p>
 	For the default run that printed line reads <code>L ~ mu^4.000 M^3.000</code>. 
-	Switch to Kramers opacity and it reads<code>L ~ mu^7.769 M^5.462</code>, 
+	Switch to Kramers opacity and it reads <code>L ~ mu^7.769 M^5.462</code>, 
 	the numbers in the equation above. 
 	Changing the assumed opacity exponents strengthens the luminosity dependence on \(\mu\), 
 	so the model star brightens more rapidly: it reaches \(6.3\,L_\odot\) 
@@ -677,9 +677,7 @@ python main.py --mode tracks --mass 5.0 --outdir ./figures --csvdir ./data</pre>
 	Instead they cross the Hertzsprung gap rapidly while rearranging their internal structure. 
 	A one-zone model cannot calculate that restructuring, so the program simply assumes that the luminosity 
 	remains near its terminal-age value, the crossing lasts one Kelvin–Helmholtz time, 
-	and the effective temperature moves steadily toward the giant-branch value. The code uses one
-    Kelvin–Helmholtz time, an order-of-magnitude thermal readjustment
-    time, and interpolates \(\log T_{\rm eff}\) at constant L
+	and the effective temperature moves steadily toward the giant-branch value.
 
 	</details>
 
@@ -728,7 +726,7 @@ python main.py --mode tracks --mass 5.0 --outdir ./figures --csvdir ./data</pre>
 	
 	<ul>
 		<li>Read the turn-off masses printed by the first run: 6.285, 2.289 and 1.260 solar masses at 
-		0.1, 1 and 5 Gyr and, for 10 Gyr, <em>age outside \(t_{\rm MS(M)}\) range</em>. The 10 Gyr isochrone is still drawn, but the 
+		0.1, 1 and 5 Gyr and, for 10 Gyr, <em>age outside \(t_{\rm MS}(M)\) range</em>. The 10 Gyr isochrone is still drawn, but the 
 		program cannot estimate a turn-off mass because the 0.5- and 0.8-solar-mass tracks are still on the main 
 		sequence at the default <code>--t_max</code> of 15 Gyr, so neither supplies a measured \(t_{\rm MS}\) that brackets 10 Gyr with the 
 		1.0-solar-mass track's 9.73 Gyr lifetime.</li>
@@ -766,7 +764,15 @@ The last lines of the summary say what the program will claim about the remnant.
 <pre>python main.py --mode tracks --mass 1.0
 python main.py --mode tracks --mass 12
 python main.py --mode tracks --mass 0.6 --t_max 200</pre>
-    <p>Read the <code>Schematic remnant</code> lines. The Sun is classified as a carbon–oxygen white dwarf of about 0.503 solar masses and the 12-solar-mass star as a neutron star of 1.400 solar masses; in both runs the summary adds that the remnant is a classification from the initial mass, not an integrated result. The third command is the exception. A 0.6-solar-mass star spends 45 Gyr on the main sequence, so it needs a large <code>--t_max</code> to get anywhere; its own post-main-sequence integration then reaches the core-mass cap of this schematic model before helium ignition, and the summary says that the remnant, a helium white dwarf of 0.420 solar masses, comes from the track itself and not from the mass-only classification.</p>
+    <p>Read the <code>Schematic remnant</code> lines. For the Sun, the model estimates a carbon–oxygen 
+	white dwarf remnant of about 0.503 solar masses. For the 12-solar-mass star, 
+	it estimates a neutron star remnant of 1.400 solar masses. Both estimates use only the star’s initial mass. 
+	Neither track evolves the star all the way to its remnant. 
+	The third command is the exception. A 0.6-solar-mass star spends 45 Gyr on the main sequence, 
+	so it needs a large <code>--t_max</code> to get anywhere; its own post-main-sequence integration 
+	then reaches the core-mass cap of this schematic model before helium ignition, 
+	and the summary gives the core mass as \(0.420\,M_\odot\), the mass a helium white dwarf would have
+    if the envelope were removed.</p>
 	<p>The two remnant masses come from different parts of the model.
     The Sun’s \(0.503\,M_\odot\) remnant comes from a relation between
     initial and final stellar mass. In the \(0.6\,M_\odot\) run, the track
@@ -775,6 +781,21 @@ python main.py --mode tracks --mass 0.6 --t_max 200</pre>
     is still in the envelope. The label “helium white dwarf” describes
     what would be left if that envelope were removed. The program does
     not calculate whether or how the star loses it.</p>
+	
+   <p>Try the same \(0.6\,M_\odot\) star without 
+   <code>--t_max 200</code>. At the default age limit, 
+   the star is still burning hydrogen in its core. The usual formula would assign 
+   it a carbon–oxygen white dwarf, but in this model the core of a 0.6-solar-mass star 
+   cannot grow massive enough to ignite helium. The program therefore reports no remnant estimate. 
+   The longer run follows the core until it reaches the model’s imposed cap, 
+   so it can report how much mass would be left if the envelope were removed.</p>
+
+   <p>On the \(0.6\,M_\odot\) track, the subgiant first moves left
+   (toward higher surface temperature) and shrinks slightly before
+   turning toward the red-giant branch. This is a feature of applying
+   the giant-branch temperature fit at luminosities below the range
+   it was intended for. Do not read it as a prediction that a real
+   low-mass subgiant heats up and contracts in this way.</p>
     <p>To follow the next stage, supply the remnant mass to the appropriate mode yourself. 
 	The program links stages; it does not evolve through them. 
 	<code>python main.py --mode wdcool --wd_mass 0.5</code> is roughly the Sun's white dwarf. 
@@ -938,7 +959,7 @@ In the Mestel–Kramers model its most useful composition dependence is</p>
 
 \[C\propto
 \frac{\mu_{\rm env}^{4}}
-{\kappa_0\mu_{e,{\rm env}}^{5}}\].
+{\kappa_0\mu_{e,{\rm env}}^{5}}.\]
 
 <p>The composition therefore enters the model in three distinct places: the core \(\mu_e\) sets the white-dwarf structure, 
 \(A_{\rm ion}\) sets the ionic heat capacity, and the envelope composition sets \(C\) through its opacity and molecular weights. 
@@ -1045,7 +1066,7 @@ describing the state of matter under given physical conditions.</p>
 	Ignore the two steep lines on that panel until Beat 10. In the middle, mass against central density, 
 	with the turning point starred. On the right, 
 	compactness \(GM/(Rc^2)\) and surface redshift \(z\). 
-	Read the summary: a maximum mass of 0.7100 solar masses at a radius of 9.313 km.</p>
+	Read the summary: a sampled maximum mass of 0.7100 solar masses at a radius of 9.313 km.</p>
     
 	<ul>
 		<li>Compare the maximum mass with the benchmark line.</li> 
@@ -1100,7 +1121,11 @@ describing the state of matter under given physical conditions.</p>
 	these relations are enough to calculate the classic Oppenheimer-Volkoff mass-radius curve.
 	</details>	
 
-    <p>This reproduces the Oppenheimer–Volkoff result of 0.71 solar masses at a radius of 9.3 km.
+    <p>The sampled peak illustrates the Oppenheimer–Volkoff result:
+   about 0.71 solar masses at a radius of about 9.2–9.3 km.
+   To locate the turning point more closely, increase <code>--n_mr</code>
+   or narrow <code>--rho_lo</code> and <code>--rho_hi</code> around it.
+
 	The calculation is correct; the <em>assumption</em> is inadequate. 
 	Degeneracy contributes pressure, but a cold, noninteracting neutron gas 
 	cannot support the observed high neutron-star masses. 
@@ -1120,7 +1145,26 @@ describing the state of matter under given physical conditions.</p>
 python main.py --mode nsmr --p_nuc 0.02
 python main.py --mode nsmr --p_nuc 0.08
 python main.py --mode nsmr --gamma 3.0 --p_nuc 0.04</pre>
-    <p>Read the summary each time, and look at the left panel. The defaults give a maximum mass of 2.1754 solar masses at 11.692 km, above the benchmark line. With <code>--p_nuc 0.02</code> the maximum falls to 1.7276 solar masses at 9.239 km, below it; with <code>--p_nuc 0.08</code> it rises to 2.7390 solar masses at 14.797 km, and the notes block reports that one model at the highest central density was dropped, so read it. The last command ends its sound-speed line with <code>*** ACAUSAL ***</code>: at <code>--gamma 3.0</code> the sound speed in the star reaches 1.07 of the speed of light.</p>
+    <p>Read the summary each time, and look at the left panel. The defaults give a sampled maximum mass of 2.1754 solar
+	masses at 11.692 km, above the benchmark line. With <code>--p_nuc 0.02</code> the maximum 
+	falls to 1.7276 solar masses at 9.239 km, below it; with <code>--p_nuc 0.08</code> 
+	it rises to 2.7390 solar masses at 14.797 km.
+	The last command ends its sound-speed line with <code>*** ACAUSAL ***</code>: at <code>--gamma 3.0</code> the 
+	sound speed in the star reaches 1.07 of the speed of light.</p>
+	
+   <p>At the default integration step size, the third and fourth runs
+   can skip models at the high-density end. Read the per-model failure
+   details, then repeat those runs with <code>--step_frac 0.003</code>.
+   On the same density grid, the smaller step recovers the missing
+   models in both runs without changing the sampled maximum masses.
+   This checks the integration; the sound-speed warning for
+   <code>--gamma 3.0</code> still applies to the equation of state.</p>
+   
+   <p>On the middle panel, follow the dashed branch past the first
+   mass maximum. At very high central density the mass turns upward
+   again. The curve is still on the unstable branch: a positive
+   local slope by itself does not show that stability has returned.</p>
+	
     <ul> 
 		<li>Find, by trial, the smallest <code>--p_nuc</code> that clears the benchmark at the default index.</li> 
 		<li>Note what the radius does as you stiffen the equation.</li> 
@@ -1145,7 +1189,7 @@ python main.py --mode nsmr --gamma 3.0 --p_nuc 0.04</pre>
 	matter resists compression near typical neutron-star densities.
 	</details>
 	
-    <p>The defaults \(\Gamma=2.5,\ p_{\rm nuc}=0.04\) give a maximum mass of 2.18 solar masses at a radius of 11.7 km. 
+    <p>The defaults \(\Gamma=2.5,\ p_{\rm nuc}=0.04\) give a sampled maximum mass of 2.18 solar masses at a radius of 11.7 km. 
 	With a resolved turning point the program checks \(c_s/c\) over the contiguous stable branch; 
 	without one it checks all converged sampled models, including those beyond the largest sampled mass. 
 	It reports the maximum and flags an acausal choice explicitly; with the defaults the peak is 0.84, 
@@ -1184,13 +1228,17 @@ python main.py --mode nsmr --gamma 3.0 --p_nuc 0.04</pre>
     Its Newtonian equilibrium mass, at fixed \(K\), varies as \(\rho_c^{(3\Gamma-4)/2}\). Thus for \(\Gamma<4/3\) 
 	the equilibrium mass decreases as the central density rises, whereas for \(\Gamma>4/3\) it increases. 
 	This scaling is one reason the \(\Gamma=4/3\) case is special, but it is not by itself a radial-stability test.	
-	And a polytrope has a finite radius only when its Lane–Emden index \(n=1/(\Gamma-1)\) is below 5, 
-	that is \(\Gamma&gt;6/5\): at or below \(6/5\) the density never reaches zero at a finite radius, 
-	so the &lsquo;radius&rsquo; is whatever the integration&rsquo;s surface cutoff makes it.</p> 
+	A Newtonian polytrope has a finite radius only if its Lane–Emden index
+    \(n=1/(\Gamma-1)\) is less than 5. For \(n\ge 5\), the density never
+    reaches zero at a finite radius, so the radius returned by the
+    integration would depend on the chosen surface cutoff.</p>
 	
 	<details>
 	<summary>Provide some examples with differing adiabatic exponents.</summary>
-	<p>With the check switched off, a \(\Gamma=1.2\) polytrope (Newtonian, \(10^{18}\,\mathrm{kg\,m^{-3}}\), \(p_{\rm nuc}=0.04\)) has a radius of 62, 159, 399 and 1003 km for surface cutoffs at \(10^{-4}\), \(10^{-6}\), \(10^{-8}\) and \(10^{-10}\) of the central density, and is still growing, whereas a \(\Gamma=2.5\) polytrope gives 20.5 km at all four. Both limits are refused with an error message that says why. Just above \(4/3\) the surface is real but the density still falls to zero slowly, so the radius converges slowly with the cutoff; the sequence now integrates each polytrope to a density cutoff of \(10^{-14}\) of its central value. It recomputes the radius at the largest sampled mass using \(10^{-16}\) and prints the percentage drift; when the drift reaches 0.05 per cent it warns that the radius is cutoff-dependent. That one-point check does not guarantee that every other radius on the curve has converged.</p>
+	<p>In a separate calculation outside the program's accepted input range, 
+	 a \(\Gamma=1.2\) polytrope (Newtonian, \(10^{18}\,\mathrm{kg\,m^{-3}}\), \(p_{\rm nuc}=0.04\)) has a radius of 62, 159, 399 and 1003 km for surface cutoffs at \(10^{-4}\), \(10^{-6}\), \(10^{-8}\) and \(10^{-10}\) of the central density, and is still growing, whereas a \(\Gamma=2.5\) polytrope gives 20.5 km at all four. 
+	 The program rejects \(\Gamma\le4/3\) for the reasons above. 
+	 Just above \(4/3\) the surface is real but the density still falls to zero slowly, so the radius converges slowly with the cutoff; the sequence now integrates each polytrope to a density cutoff of \(10^{-14}\) of its central value. It recomputes the radius at the largest sampled mass using \(10^{-16}\) and prints the percentage drift; when the drift reaches 0.05 per cent it warns that the radius is cutoff-dependent. That one-point check does not guarantee that every other radius on the curve has converged.</p>
     
 	<p>Try <code>python main.py --mode nsmr --gamma 1.34 --n_mr 8 --rho_lo 1e16 --rho_hi 5e19</code>. Although \(\Gamma=1.34\) is accepted, the sampled mass is already falling at the low-density edge; there is no resolved turning point or confirmed stable branch. A sound-speed check cannot by itself establish stability.</p>
     </details>
@@ -1274,7 +1322,9 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
     <p>And be careful what this does <em>not</em> say. Newtonian stars have radial-stability criteria of their own; the program simply does not evaluate them. A polytrope whose adiabatic index is \(\Gamma\) is stable for \(\Gamma&gt;4/3\), marginal at \(4/3\) and unstable below it, and the effective index of the ideal neutron gas falls from \(5/3\) towards \(4/3\) as the neutrons become relativistic but never below it, so in Newtonian gravity that gas is stable at every density and its mass climbs towards its limit without turning over. General relativity raises the critical index above \(4/3\), by an amount that grows with compactness, and the turning point of the TOV sequence is, roughly, where the falling effective index meets that rising threshold. The Newtonian run therefore shows that <em>this</em> sequence has no maximum of its own, not that Newtonian stars have no stability limit.</p>
     <p>Two reference curves are drawn on the mass–radius panel of a relativistic run. 
 	The horizon \(R=2GM/c^2\) is the Schwarzschild-radius reference for a spherical, nonrotating mass. 
-	The Buchdahl bound \(R\ge9GM/4c^2\), equivalently \(GM/Rc^2\le4/9\), does: it is a theorem about static, spherical, isotropic fluid spheres whose density does not increase outward. It is an excellent orientation for how little room is left between a neutron star and a horizon, but it is a statement about that class of configurations, not an unconditional law. Neither curve is drawn for a Newtonian run, where neither belongs.</p>
+	The Buchdahl bound \(R\ge9GM/4c^2\), equivalently \(GM/Rc^2\le4/9\), 
+	applies to static, spherical, isotropic fluid spheres whose density does not increase outward.
+	It is an excellent orientation for how little room is left between a neutron star and a horizon, but it is a statement about that class of configurations, not an unconditional law. Neither curve is drawn for a Newtonian run, where neither belongs.</p>
     <p><em>Experiments that go with this beat:</em> <a href="#exp10">EXP-10</a>, <a href="#exp13">EXP-13</a> in <a href="#experiments">Suggested Experiments</a>.</p>
   </section>
 
@@ -1291,10 +1341,12 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
         <p>Run <code>python main.py --mode hr --masses 1,2,5,10 --no_postms</code>. From the printed \(t_{\rm MS}\) values, estimate the exponent in \(t_{\rm MS}\propto M^{-n}\). Why is it not exactly \(n=2\) even for electron-scattering homology?</p></div>
       <div class="exp-card" id="exp3"><div class="ec-num">EXP-3 · Beginner</div>
         <h4>Find a cluster's turn-off</h4>
-        <p>Run the first two commands in Beat 4. Does either figure omit the
-        10 Gyr isochrone? Which run prints a turn-off mass at 10 Gyr, and which
-        track supplied the previously missing lifetime? What happens to the
-        5 Gyr estimate?</p></div>
+        <p>Run the three commands in Beat 4 and compare the console's
+        turn-off estimates for 5 and 10 Gyr. Why does a longer integration
+        let you estimate the 10 Gyr turn-off? Why does adding masses near
+        the 5 Gyr turn-off change its estimate even though the age did
+        not change? Use the masses and lifetimes in the printed tables
+        to support both answers.</p></div>
       <div class="exp-card" id="exp4"><div class="ec-num">EXP-4 · Beginner</div>
         <h4>Earth-sized, then smaller</h4>
         <p>Run <code>python main.py --mode wdcool</code> at 0.6, 1.0 and 1.3 solar masses. Tabulate radius in Earth radii. What happens as you approach the dashed line, and what does <code>--mu_e 1.0</code> do to that line?</p></div>
@@ -1343,7 +1395,7 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
 		At what compactness does the TOV sequence turn over? What does the Newtonian sequence do instead when you raise <code>--rho_hi</code>? 
 		Explain the general relativistic considerations that produce turning points at modest compactness.</p></div>
 
-      <div class="exp-card" id="exp11"><div class="ec-num">EXP-11 · introductory/intermediate</div>
+      <div class="exp-card" id="exp11"><div class="ec-num">EXP-11 · Beginner</div>
 	  <h4>The Faint Young Sun</h4><p>Use <code>python main.py --mode tracks --mass 1.0 --csvdir ./data</code> 
 	  to write the solar track to a file. Read off the luminosity at ages 0, 1, 1.1, 2, 3 and 4.57 Gyr. 
 	  The file samples the track at its own times, so interpolate <code>L_Lsun</code> linearly against the <code>age_Gyr</code> column between the rows on either side of the age you want. 
@@ -1360,8 +1412,8 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
 	  <p>Resolving the paradox is a planetary-climate question with several competing answers, 
 	  and lies outside this module — identifying it sharply does not.</p></div>
 
-      <div class="exp-card" id="exp12"><div class="ec-num">EXP-12 · intermediate</div><h4>Where Homology Succeeds and Where It Fails</h4>
-	  Run these three commands:
+      <div class="exp-card" id="exp12"><div class="ec-num">EXP-12 · Intermediate</div><h4>Where Homology Succeeds and Where It Fails</h4>
+	  <p>Run these three commands:</p>
 
 <pre><code>python main.py --mode hr --masses 1,2,5,10,25 --no_postms --no_plot --csvdir ./data/zams-fit</code>
 <code>python main.py --mode hr --masses 1,2,5,10,25 --no_postms --no_plot --csvdir ./data/zams-thomson --homology --burning pp --opacity thomson</code>
@@ -1380,7 +1432,7 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
 	  <p>Explain which regime each approximation suits. Note that the empirical ZAMS is itself a teaching fit rather than truth, 
 	  and that the 25 solar-mass run is outside the model's reliable band — the program says so — which is exactly why it is worth including.</p></div>
 
-      <div class="exp-card" id="exp13"><div class="ec-num">EXP-13 · intermediate/advanced</div><h4>Gravity Versus Newton</h4>
+      <div class="exp-card" id="exp13"><div class="ec-num">EXP-13 · Advanced</div><h4>Gravity Versus Newton</h4>
 	  <p>Run <code>python main.py --mode nsmr --eos neutron --rho_lo 1e15 --rho_hi 1e19 --n_mr 60 --csvdir ./data</code> and the same with <code>--newtonian</code>, 
 	  and compare model by model at the same central density. Take the difference to be (Newtonian mass − TOV mass) divided by the TOV mass. 
 	  Where the stars are dilute the two agree (about 0.6 per cent at \(10^{15}\,\mathrm{kg\,m^{-3}}\)); find the central density at which 
@@ -1400,11 +1452,19 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
 	  a Newtonian polytrope is marginal at \(\Gamma=4/3\) and unstable below it. The ideal neutron gas stays above that at every density. 
 	  The program applies its turning-point test only to TOV sequences.)</p></div>
 
-      <div class="exp-card" id="exp14"><div class="ec-num">EXP-14 · advanced</div><h4>How Stiff Must Nuclear Matter Be?</h4>
-	  <p>Scan <code>--p_nuc</code> from 0.01 to 0.08 using a scan increment of 0.01 at \(\Gamma=2.5\) and record the maximum mass, the radius there, and the peak \(c_s/c\) on the branch. 
-	  Find the smallest tested stiffness whose maximum mass clears the \(\sim2\,M_\odot\) benchmark set by the heaviest precisely measured pulsars — remembering 
+      <div class="exp-card" id="exp14"><div class="ec-num">EXP-14 · Advanced</div><h4>How Stiff Must Nuclear Matter Be?</h4>
+	  <p>At \(\Gamma=2.5\), scan <code>--p_nuc</code> from 0.01 to 0.08
+      in steps of 0.01. Record the sampled maximum mass and its radius.
+      Find the smallest tested stiffness whose sampled maximum mass clears
+	  the \(\sim2\,M_\odot\) benchmark set by the heaviest precisely measured pulsars — remembering 
 	  that a measured mass carries an uncertainty and is a lower bound on the true maximum only in the sense that nature has produced at least that. 
-	  Then hold the maximum mass near 2.2 solar masses while varying \(\Gamma\) between 2 and 3, adjusting \(p_{\rm nuc}\) each time, 
+	  Also compare the reported peak \(c_s/c\) on the stable branch.
+      At fixed \(\Gamma\), changing \(p_{\rm nuc}\) rescales the
+      sequence. The sound-speed ratio at the true turning point stays
+      the same; the reported peak can jump when the density grid samples
+      different points near it.</p>
+
+	  <p>Then hold the maximum mass near 2.2 solar masses while varying \(\Gamma\) between 2 and 3, adjusting \(p_{\rm nuc}\) each time, 
 	  and watch the radius and sound speed change. At what point does the program flag the equation of state as acausal, 
 	  and why does that matter for interpreting real measurements? Finally run <code>--gamma 1.3</code> and <code>--gamma 1.2</code> and read the two refusals. 
 	  Causality is not the only condition a polytrope has to meet: which requirement does 1.3 fail, and why does 1.2 fail a second one as well?</p></div>
@@ -1429,8 +1489,6 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
       <thead><tr><th>Flag</th><th>Default</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><td class="pname">--mode</td><td class="pdefault">tracks</td><td>tracks, hr, wdcool, nsmr</td></tr>
-        <tr><td class="pname">--step_frac</td><td class="pdefault">0.01</td><td>Structure-step fraction for wdcool and nsmr.</td></tr>
-        <tr><td class="pname">--m_observed</td><td class="pdefault">2.01</td><td>Reference mass drawn on the first nsmr panel; 0 removes it.</td></tr>
         <tr><td class="pname">--outdir, --csvdir, --no_plot</td><td class="pdefault">none, none, off</td><td>PNG + provenance sidecar; CSV tables; skip the figure (requires <code>--csvdir</code>).</td></tr>
         <tr><td class="pname">--dpi, --lw</td><td class="pdefault">150, 1.6</td><td>PNG resolution and curve width.</td></tr>
       </tbody>
@@ -1475,12 +1533,13 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
       <tr><td class="pname">--Tc0</td><td class="pdefault">3e7</td><td>K</td><td>Core temperature at which the cooling track starts.</td></tr>
       <tr><td class="pname">--Tc_end</td><td class="pdefault">3e6</td><td>K</td>
 	  <td>Core temperature at which it stops; must be below <code>--Tc0</code>, and at least 100 K.
-	  At the default endpoint of \(3×10^6 K\), omitted
+	  At the default endpoint of \(3\times10^6\,\mathrm{K}\), omitted
       processes such as convection and crystallization can matter.
 
 	  </td></tr>
       <tr><td class="pname">--n_cool</td><td class="pdefault">4000</td><td>—</td><td>Target cooling step count controlling integration resolution. 
 	  	The number of output rows can differ slightly from this value.</td></tr>
+      <tr><td class="pname">--step_frac</td><td class="pdefault">0.01</td><td>—</td><td>Fractional step size for the structure integrations, in \((10^{-5},0.1]\). Applies to <code>nsmr</code> as well.</td></tr>
     </tbody></table>
 	</div>
 
@@ -1537,7 +1596,8 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
 	<details>
 		<summary>How are masses and maxima located?</summary>
 		In <code>wdcool</code> mode, the program varies the central density by bisection until the integrated white-dwarf model reaches the requested mass. 
-		In <code>nsmr</code> mode, the program samples a sequence of central densities and identifies a maximum mass only when a sampled peak is resolved by neighboring models on both sides. 
+		In <code>nsmr</code> mode, the program samples a sequence of central densities and 
+		reports a sampled maximum mass only when the peak is bracketed by converged models on both sides.
 		A sequence that is still rising at the upper density limit has a largest sampled mass, not a demonstrated maximum.
 	</details>
 	
@@ -1559,7 +1619,13 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
       <tr><td class="oname">nsmr — M(&rho;<sub>c</sub>)</td><td>The turning point where \(dM/d\rho_c\) changes sign is the stability boundary: for cold, non-rotating, one-parameter equilibrium sequences of this kind, everything beyond it is unstable to radial collapse. If the panel is titled <em>no turning point in the sampled range</em>, nothing has been demonstrated about stability and the density range needs widening.</td></tr>
       <tr><td class="oname">nsmr — third panel</td><td>Compactness on the left axis and surface redshift on the right for a TOV run. For a Newtonian run the redshift is withheld and the panel instead shows where \(GM/Rc^2\) leaves the regime in which Newtonian gravity is even approximately valid.</td></tr>
       <tr><td class="oname">Run summary</td><td>Printed to the terminal for every mode: inputs, derived exponents or coefficients, and the key results. A <em>notes on this run</em> block appears whenever the model has been pushed outside the range in which it can be trusted — an unfinished track, a mass outside the reliable band, a sequence with no turning point, an acausal equation of state. Read it.</td></tr>
-      <tr><td class="oname">CSV files</td><td>With <code>--csvdir PATH</code>: the full numerical table for the run, ready for a spreadsheet or a fitting script. The commented header records the model version, the time of the run, and every parameter the selected mode actually used, so a data file is self-documenting and cannot suggest that an irrelevant option affected it. The isochrone file also carries the evolutionary phase of each point and the turn-off mass for each age. CSV output does not turn off the figure or change how it is displayed.</td></tr>
+      <tr><td class="oname">CSV files</td><td>With <code>--csvdir PATH</code>: the full numerical table for the run, 
+	  ready for a spreadsheet or a fitting script. The commented header records the model version, the time of the run, and every parameter 
+	  the selected mode actually used, so a data file is self-documenting and cannot suggest that an irrelevant option affected it. 
+	  (For a spreadsheet, import the file as UTF-8 and
+      start the table at the column names below the lines beginning
+      with <code>#</code>.)
+	  The isochrone file also carries the evolutionary phase of each point and the turn-off mass for each age. CSV output does not turn off the figure or change how it is displayed.</td></tr>
       <tr><td class="oname">PNG file</td><td>With <code>--outdir PATH</code>: save a timestamped copy of the figure in addition to displaying it on screen, and save a same-stem <code>.provenance.txt</code> text file beside it. The sidecar records the code version/build, the run time, the rendering settings (<code>--dpi</code>, <code>--lw</code>, and the figure size in inches), and every parameter the selected mode actually used, so a saved PNG is independently reproducible even without <code>--csvdir</code>. Use <code>--no_plot --csvdir PATH</code> only when a data-only run is intended.</td></tr>
     </tbody></table>
 	</div>
@@ -1568,9 +1634,28 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
 
   <section id="validity">
     <h2>Domain of Validity</h2>
-    <div class="warn"><strong>What this program is, and what it does not integrate.</strong> This is not MESA or any other stellar-evolution code, and it should not be read as one. In mode <code>tracks</code> two genuine evolution equations are integrated — central hydrogen depletion, and helium-core growth by shell burning — and the rest of a track (the zero-age anchors, the Hayashi line, the Hertzsprung-gap crossing, the remnant) is an explicit empirical fit, calibrated closure or prescription. The other modes integrate differential equations of their own — hydrostatic structure and Mestel cooling for white dwarfs, and the Tolman–Oppenheimer–Volkoff (or Newtonian) structure equations for neutron stars — but each is a separate calculation, not a later stage of the same integration. Three limits are worth knowing before your first run: a <strong>track stops at helium ignition, or earlier for a low-mass star</strong>, so core helium burning, the asymptotic giant branch, mass loss and envelope ejection are all absent; the <strong>remnant is usually a classification from the initial mass alone</strong>, not a computed endpoint — the exception is a star below about 0.67 solar masses, whose own post-main-sequence integration reaches this model's core-mass cap before helium ignition and 
-    whose remnant is then inferred from the track's terminal core mass within this schematic model
-	(the summary's <code>remnant_basis</code> field always says which of the two applies to a given run) — and the compact-object modes remain separate calculations you invoke yourself; and <strong>absolute ages and luminosities are approximate</strong>. Use the program for scalings, turning points and limiting masses, which it captures far better than absolute values.</div>
+    <div class="warn"><strong>What this program is, and what it does not integrate.</strong> 
+	This is not MESA or any other stellar-evolution code, and it should not be read as one. 
+	In mode <code>tracks</code> two genuine evolution equations are integrated — central hydrogen depletion, 
+	and helium-core growth by shell burning — and the rest of a track (the zero-age anchors, 
+	the Hayashi line, the Hertzsprung-gap crossing, the remnant) is an explicit empirical fit, 
+	calibrated closure or prescription. The other modes integrate differential equations 
+	of their own — hydrostatic structure and Mestel cooling for white dwarfs, 
+	and the Tolman–Oppenheimer–Volkoff (or Newtonian) structure equations for neutron 
+	stars — but each is a separate calculation, not a later stage of the same integration. 
+	Three limits are worth knowing before your first run: a <strong>track stops at helium ignition, 
+	or earlier for a low-mass star</strong>, so core helium burning, 
+	the asymptotic giant branch, mass loss and envelope ejection are all absent; 
+	the <strong>remnant is usually a classification from the initial mass alone</strong>, 
+	not a computed endpoint.
+   If a track reaches the model's low-mass core cap, the program gives
+   the core mass as a conditional helium-white-dwarf mass. If no cap
+   is reached and the mass-only fit is inconsistent, it gives no
+   remnant estimate.
+	
+	 The compact-object modes remain separate calculations you invoke yourself. <strong>Absolute 
+	 ages and luminosities are approximate</strong>. Use the program for scalings, turning points and 
+	 limiting masses, which it captures far better than absolute values.</div>
     <ul>
 	<li>Remember that a numerical solution can accurately solve an ideal equation while the model itself can be inaccurate for real stars.</li>
       <li>Accepted stellar masses are 0.08–120 \(M_\odot\). The closures are a teaching model from about 0.35–15 \(M_\odot\). Below 0.35 the star is fully convective; above 15, mass loss and radiation pressure dominate. The program warns outside the band and will still run.</li>
