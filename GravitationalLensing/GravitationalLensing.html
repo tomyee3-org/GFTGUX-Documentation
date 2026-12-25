@@ -342,6 +342,17 @@
     }
     footer a { color: #e0c090; text-decoration: none; }
     footer a:hover { text-decoration: underline; }
+    footer.gftgu-footer {
+      grid-column: 1 / -1; background: #7b2d00; color: #fff;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 12.5px; font-weight: normal; line-height: 1.7;
+      text-align: center; padding: 18px 24px; margin: 0;
+      position: relative; z-index: 1;
+    }
+    footer.gftgu-footer a { color: #e0c090; text-decoration: none; }
+    footer.gftgu-footer a:hover { text-decoration: underline; }	
+	
+	
     @media (max-width: 740px) {
       .page-wrap { grid-template-columns: 1fr; }
       nav { position: static; height: auto; }
@@ -1048,8 +1059,8 @@ python main.py --mode critical --beta_y 0.4 --beta_x 0</pre>
     <p>GravitationalLensing is a proposed supplemental Python investigation for possible inclusion in a second edition of Bernard Schutz's <em>Gravity from the Ground Up</em>, currently under discussion with Professor Schutz and Cambridge University Press. It is not a published CUP product. It is distributed under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)</a> license.</p>
   </section>
 </main>
-<footer>
-  <em>Gravity from the Ground Up</em> — Python Programs ·
+<footer class="gftgu-footer">
+  <em>Gravity from the Ground Up</em> ·
   Bernard Schutz © 2003 (Cambridge University Press) ·
   Python programs © 2024–2026 Thomas Yee ·
   <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> ·

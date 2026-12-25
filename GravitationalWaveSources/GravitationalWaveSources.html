@@ -322,6 +322,16 @@
     }
     footer a { color: #e0c090; text-decoration: none; }
     footer a:hover { text-decoration: underline; }
+    footer.gftgu-footer {
+      grid-column: 1 / -1; background: #7b2d00; color: #fff;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 12.5px; font-weight: normal; line-height: 1.7;
+      text-align: center; padding: 18px 24px; margin: 0;
+      position: relative; z-index: 1;
+    }
+    footer.gftgu-footer a { color: #e0c090; text-decoration: none; }
+    footer.gftgu-footer a:hover { text-decoration: underline; }		
+	
     @media (max-width: 740px) {
       .page-wrap { grid-template-columns: 1fr; }
       nav { position: static; height: auto; }
@@ -534,7 +544,28 @@ mjx-container[jax="SVG"] path[data-c], mjx-container[jax="SVG"] use[data-c] {
 <a href="https://github.com/tomyee3-org/GFTGUX-Programs" target="_blank" rel="noopener">https://github.com/tomyee3-org/GFTGUX-Programs</a><br>
 Documentation:
 <a href="https://github.com/tomyee3-org/GFTGUX-Documentation" target="_blank" rel="noopener">https://github.com/tomyee3-org/GFTGUX-Documentation</a></div>
-</header><nav id="sidebar" aria-label="Tutorial contents"><div class="nav-label">Begin</div><a href="#start">How to use this tutorial</a><div class="nav-label">Build the physical picture</div><a href="#beat-0">0 · Receiving the wave</a><a href="#beat-1">1 · Mass moments</a><a href="#beat-2">2 · Small strain</a><a href="#beat-3">3 · Energy loss and Kepler</a><a href="#beat-4">4 · Read the chirp</a><a href="#beat-5">5 · Understand the controls</a><a href="#beat-6">6 · ISCO and the endpoint</a><a href="#beat-7">7 · Illustrative ringdown</a><div class="nav-label">Investigate</div><a href="#experiments">Suggested Experiments</a><a href="#reference">Equations and controls</a><a href="#limits">Model limits</a><a href="#reading">Further reading</a></nav><main id="content"><p id="version_build" style="font-size:0.7em; color:#666; margin-top:-32px;">Version 1.8.0&nbsp;&nbsp;&nbsp;&nbsp;Build 4ee73261d610&nbsp;&nbsp;&nbsp;&nbsp;October 27, 2026</p>
+</header>
+<nav id="sidebar" aria-label="Tutorial contents">
+<div class="nav-label">Begin</div>
+<a href="#start">How to use this tutorial</a>
+<div class="nav-label">Build the physical picture</div>
+<a href="#beat-0">0 · Receiving the wave</a>
+<a href="#beat-1">1 · Mass moments</a>
+<a href="#beat-2">2 · Small strain</a>
+<a href="#beat-3">3 · Energy loss and Kepler</a>
+<a href="#beat-4">4 · Read the chirp</a>
+<a href="#beat-5">5 · Understand the controls</a>
+<a href="#beat-6">6 · ISCO and the endpoint</a>
+<a href="#beat-7">7 · Illustrative ringdown</a>
+<div class="nav-label">Investigate</div>
+<a href="#experiments">Suggested Experiments</a>
+<a href="#reference">Equations and controls</a>
+<a href="#limits">Model limits</a>
+<a href="#reading">Further reading</a>
+<a href="#license">License</a>
+
+</nav><main id="content"><p id="version_build" style="font-size:0.7em; color:#666; margin-top:-32px;">Version 1.8.0&nbsp;&nbsp;&nbsp;&nbsp;Build 4ee73261d610&nbsp;&nbsp;&nbsp;&nbsp;October 27, 2026</p>
+
 <section id="start"><h2>Start · What this tutorial will let you explain</h2>
 <p>Two compact bodies orbit one another. Gravitational waves carry energy away. Their orbit tightens, their motion speeds up, and a distant observer receives an oscillation that grows in frequency and amplitude: a <em>chirp</em>. We will connect each part of that story to the quantities plotted by <em>GravitationalWaveSources</em>.</p>
 <p>Begin with the receiving end of the wave, then build a simple source, then follow its energy. The first four Beats use illustrations and short calculations. Beat 4 opens the Python program. Optional expandable passages supply more algebra; the main explanation does not depend on opening them.</p>
@@ -813,10 +844,18 @@ python main.py --m1 30 --m2 10 --d 440 --outdir ./figures</code></pre>
 <p>The text and adjustable diagrams develop the elementary relations explicitly, starting from the supplied program. Program figures were regenerated from version 1.8.0. No measured waveform or detector data are presented.</p>
 <ul><li><a href="https://www.einstein-online.info/en/spotlight/gw_waves/">Markus Pössel, “The wave nature of simple gravitational waves,” Einstein Online</a> — a complementary explanation of receiving markers and propagation.</li>
 <li><a href="https://dcc.ligo.org/public/0126/P1600161/013/BBHBasicsANDPFullAuth.pdf">LIGO Scientific and Virgo Collaborations, “The basic physics of the binary black hole merger GW150914”</a> — an elementary analysis of a real event; Appendix A develops the circular-binary energy-balance argument.</li>
-<li><a href="https://arxiv.org/abs/0902.0573">Barack and Sago, “Gravitational self-force correction to the innermost stable circular orbit of a Schwarzschild black hole”</a> — an advanced reference identifying the Schwarzschild test-particle ISCO and corrections beyond that limit.</li><li><a href="https://arxiv.org/abs/1709.08079">Chen et al., “Distance measures in gravitational-wave astrophysics and cosmology”</a> — detection reach, sensitive volume and the qualifications needed at cosmological distances.</li></ul>
-<p class="small">This teaching supplement accompanies an original supplemental investigation proposed for Bernard Schutz’s <em>Gravity from the Ground Up</em>. Python programs © 2024–2026 Thomas Yee. Tutorial and original diagrams supplied for the project under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+<li><a href="https://arxiv.org/abs/0902.0573">Barack and Sago, “Gravitational self-force correction to the innermost stable circular orbit of a Schwarzschild black hole”</a> — an advanced reference identifying the Schwarzschild test-particle ISCO and corrections beyond that limit.</li><li><a href="https://arxiv.org/abs/1709.08079">Chen et al., “Distance measures in gravitational-wave astrophysics and cosmology”</a> — detection reach, sensitive volume and the qualifications needed at cosmological distances.</li>
+</ul>
 </section>
-</main><footer>
+
+  <section id="license">
+    <h2>License</h2>
+    <p>GravitationalWaveSources is a proposed supplemental Python investigation for possible inclusion in a second edition of Bernard Schutz's <em>Gravity from the Ground Up</em>, currently under discussion with Professor Schutz and Cambridge University Press. It is not a published CUP product. It is distributed under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)</a> license.</p>
+  </section>
+
+</main>
+
+<footer class="gftgu-footer">
   <em>Gravity from the Ground Up</em> ·
   Bernard Schutz © 2003 (Cambridge University Press) ·
   Python programs © 2024–2026 Thomas Yee ·

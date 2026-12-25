@@ -131,6 +131,18 @@
     .module-card p { font-size: 0.84rem; color: var(--muted); margin: 0; }
     footer { grid-column: 1 / -1; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 12.5px; text-align: center; padding: 18px 24px; line-height: 1.7; }
     footer a { color: #e0c090; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    footer.gftgu-footer {
+      grid-column: 1 / -1; background: #7b2d00; color: #fff;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 12.5px; font-weight: normal; line-height: 1.7;
+      text-align: center; padding: 18px 24px; margin: 0;
+      position: relative; z-index: 1;
+    }
+    footer.gftgu-footer a { color: #e0c090; text-decoration: none; }
+    footer.gftgu-footer a:hover { text-decoration: underline; }	
+	
+	
     @media (max-width: 740px) {
       .page-wrap { grid-template-columns: 1fr; }
       nav { position: static; height: auto; }
@@ -1694,7 +1706,7 @@ and identify which TOV terms approach their Newtonian forms when \(P\ll\epsilon\
   </section>
 
 </main>
-<footer>
+<footer class="gftgu-footer">
   <em>Gravity from the Ground Up</em> &middot; 
   Bernard Schutz © 2003 (Cambridge University Press) &middot;
   Python programs © 2024&ndash;2026 Thomas Yee &middot;

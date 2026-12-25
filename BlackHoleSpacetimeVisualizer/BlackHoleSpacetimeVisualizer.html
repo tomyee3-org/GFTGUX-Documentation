@@ -82,9 +82,31 @@ border-left:4px solid var(--gold)}
 .tag{display:inline-block;font:700 10px/1.5 var(--sans);letter-spacing:.05em;
 text-transform:uppercase;background:#dbe8f5;color:#1c3f63;
 border:1px solid #a4c0da;border-radius:3px;padding:1px 6px;margin-right:4px}
-footer{grid-column:1/-1;background:var(--accent);color:#fff;text-align:center;
-padding:18px 24px;font:12.5px/1.7 var(--sans)}
-footer a{color:#e0c090}footer a:hover{color:#fff}
+
+    /* ── Footer ── */
+    footer { grid-column: 1 / -1; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 12.5px; text-align: center; padding: 18px 24px; line-height: 1.7; }
+    footer {
+      grid-column: 1 / -1;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 18px 24px;
+      line-height: 1.7;
+    }
+    footer a { color: #e0c090; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    footer.gftgu-footer {
+      grid-column: 1 / -1; background: #7b2d00; color: #fff;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 12.5px; font-weight: normal; line-height: 1.7;
+      text-align: center; padding: 18px 24px; margin: 0;
+      position: relative; z-index: 1;
+    }
+    footer.gftgu-footer a { color: #e0c090; text-decoration: none; }
+    footer.gftgu-footer a:hover { text-decoration: underline; }	
+
 @media(max-width:740px){.page-wrap{grid-template-columns:1fr}
 header{padding:20px 20px 16px}header h1{font-size:1.65rem}
 nav{position:static;height:auto;padding:10px 8px;border-right:0;
@@ -726,4 +748,8 @@ proposed for use alongside Bernard Schutz’s <i>Gravity from the Ground Up</i>
 (Cambridge University Press). Distributed under
 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
 Schwarzschild and ingoing Vaidya are idealized teaching spacetimes: no spin,
-charge, material response, radiation reaction or realistic accretion physics.</p></main><footer><i>Gravity from the Ground Up</i> — Python Programs · Bernard Schutz © 2003 (Cambridge University Press) · Python programs © 2024–2026 Thomas Yee · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></footer></div></body></html>
+charge, material response, radiation reaction or realistic accretion physics.</p></main>
+
+<footer class="gftgu-footer">
+<i>Gravity from the Ground Up</i> · Bernard Schutz © 2003 (Cambridge University Press) · Python programs © 2024–2026 Thomas Yee · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+</footer></div></body></html>
